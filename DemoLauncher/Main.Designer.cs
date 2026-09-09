@@ -70,7 +70,7 @@ partial class Main
         this.ClientSize = new Size(1200, 800);
         this.MinimumSize = new Size(900, 600);
         this.StartPosition = FormStartPosition.CenterScreen;
-        this.Text = "VeriChainIDS Demo Launcher";
+        this.Text = "TrustIDS Demo Launcher";
         
         // ============================================
         // HEADER PANEL
@@ -87,7 +87,7 @@ partial class Main
         this.lblTitle.ForeColor = Color.White;
         this.lblTitle.Location = new Point(15, 8);
         this.lblTitle.Name = "lblTitle";
-        this.lblTitle.Text = "\uD83D\uDEE1\uFE0F VeriChainIDS Demo Launcher";
+        this.lblTitle.Text = "\uD83D\uDEE1\uFE0F TrustIDS Demo Launcher";
         
         this.lblStatus.AutoSize = true;
         this.lblStatus.Font = new Font("Segoe UI", 9);

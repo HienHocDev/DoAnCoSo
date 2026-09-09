@@ -2,30 +2,30 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Services;
+namespace TrustIDS.API.Services;
 
 public class CardanoBlockchainService : IBlockchainService
 {
     private const string MetadataLabel = "674";
-    private const string EvidenceSchemaVersion = "verichainids.evidence.v1";
+    private const string EvidenceSchemaVersion = "TrustIDS.evidence.v1";
     private static readonly JsonSerializerOptions HashJsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = false
     };
 
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
     private readonly ILogger<CardanoBlockchainService> _logger;
 
     public CardanoBlockchainService(
-        VeriChainIDSDbContext db,
+        TrustIDSDbContext db,
         HttpClient httpClient,
         IConfiguration configuration,
         ILogger<CardanoBlockchainService> logger)
@@ -415,7 +415,7 @@ public class CardanoBlockchainService : IBlockchainService
                 : string.Equals(onChainHash, record.DataHash, StringComparison.OrdinalIgnoreCase);
             verifyMessage = onChainHash == null
                 ? record.Status == "Confirmed"
-                    ? "No VeriChainIDS metadata hash was found on Cardano."
+                    ? "No TrustIDS metadata hash was found on Cardano."
                     : localSnapshotMatch
                         ? "Local evidence hash matches. Cardano confirmation is still pending."
                         : "Snapshot hash does not match the stored evidence hash."

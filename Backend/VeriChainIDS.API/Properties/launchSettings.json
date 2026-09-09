@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "VeriChainIDS.API": {
+    "TrustIDS.API": {
       "commandName": "Project",
       "launchBrowser": true,
       "environmentVariables": {

@@ -6,7 +6,7 @@
     <Nullable>disable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>VeriChainIDS Demo Launcher</AssemblyName>
+    <AssemblyName>TrustIDS Demo Launcher</AssemblyName>
   </PropertyGroup>
 
 </Project>

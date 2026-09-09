@@ -1,25 +1,25 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Extensions;
-using VeriChainIDS.API.Hubs;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
-using VeriChainIDS.API.Services;
+using TrustIDS.API.Data;
+using TrustIDS.API.Extensions;
+using TrustIDS.API.Hubs;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
+using TrustIDS.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/defense")]
 [Authorize]
 public class DefenseController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly IHubContext<AlertHub, IAlertHub> _alertHub;
     private readonly IHubContext<AgentHub, IAgentHub> _agentHub;
     private readonly ILogger<DefenseController> _logger;
@@ -30,7 +30,7 @@ public class DefenseController : ControllerBase
     private readonly IServiceScopeFactory _scopeFactory;
 
     public DefenseController(
-        VeriChainIDSDbContext db,
+        TrustIDSDbContext db,
         IHubContext<AlertHub, IAlertHub> alertHub,
         IHubContext<AgentHub, IAgentHub> agentHub,
         ILogger<DefenseController> logger,
@@ -273,7 +273,7 @@ public class DefenseController : ControllerBase
                     _ = Task.Run(async () =>
                     {
                         using var scope = _scopeFactory.CreateScope();
-                        var dbBg = scope.ServiceProvider.GetRequiredService<VeriChainIDSDbContext>();
+                        var dbBg = scope.ServiceProvider.GetRequiredService<TrustIDSDbContext>();
                         try
                         {
                             var alertForNotify = await dbBg.Alerts
@@ -775,7 +775,7 @@ public class DefenseController : ControllerBase
         User.FindFirstValue(ClaimTypes.Role) ?? "User";
 
     /// <summary>Gửi Email + Telegram + In-app Notifications khi IP bị block (chạy sau transaction commit).</summary>
-    private async Task SendBlockNotificationsAsync(Alert alert, Ticket? ticket, Guid tenantId, VeriChainIDSDbContext db, IServiceProvider sp)
+    private async Task SendBlockNotificationsAsync(Alert alert, Ticket? ticket, Guid tenantId, TrustIDSDbContext db, IServiceProvider sp)
     {
         var emailSvc = sp.GetRequiredService<IEmailService>();
         var telegramSvc = sp.GetRequiredService<ITelegramService>();
@@ -844,7 +844,7 @@ public class DefenseController : ControllerBase
         await SendBlockTelegramAsync(alert, ticket, tenantId, db, sp);
     }
 
-    private async Task SendBlockTelegramAsync(Alert alert, Ticket? ticket, Guid tenantId, VeriChainIDSDbContext db, IServiceProvider sp)
+    private async Task SendBlockTelegramAsync(Alert alert, Ticket? ticket, Guid tenantId, TrustIDSDbContext db, IServiceProvider sp)
     {
         if (!IsTelegramEnabled()) return;
         var telegramSvc = sp.GetRequiredService<ITelegramService>();

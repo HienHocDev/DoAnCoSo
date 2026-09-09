@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VeriChainIDS Agent Debug Window - Cửa sổ Debug để theo dõi Agent
+TrustIDS Agent Debug Window - Cửa sổ Debug để theo dõi Agent
 Chỉ đọc log và hiển thị trạng thái, không can thiệp vào agent_core.py
 """
 
@@ -19,9 +19,9 @@ from pathlib import Path
 from typing import Optional
 
 # Đường dẫn log
-LOG_DIR = Path(os.environ.get("LOCALAPPDATA", os.getenv("APPDATA", "."))) / "VeriChainIDS" / "logs"
+LOG_DIR = Path(os.environ.get("LOCALAPPDATA", os.getenv("APPDATA", "."))) / "TrustIDS" / "logs"
 LOG_FILE = LOG_DIR / "agent.log"
-CONFIG_FILE = Path(os.environ.get("APPDATA", ".")) / "VeriChainIDS" / "config.json"
+CONFIG_FILE = Path(os.environ.get("APPDATA", ".")) / "TrustIDS" / "config.json"
 
 # Trạng thái Agent
 class AgentStatus:
@@ -53,7 +53,7 @@ COLORS = {
 class AgentDebugWindow:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("VeriChainIDS Agent - Debug Window")
+        self.root.title("TrustIDS Agent - Debug Window")
         self.root.configure(bg=COLORS["bg"])
         self.root.geometry("1000x700")
         
@@ -96,7 +96,7 @@ class AgentDebugWindow:
         
         title_label = tk.Label(
             header_frame,
-            text="🛡️ VeriChainIDS Agent - Debug Monitor",
+            text="🛡️ TrustIDS Agent - Debug Monitor",
             font=("Segoe UI", 16, "bold"),
             fg=COLORS["accent"],
             bg=COLORS["bg2"]

@@ -79,7 +79,7 @@ public partial class Main : Form
 
     private void LoadSettings()
     {
-        backendPath = Path.Combine(GetProjectRoot(), "Backend", "VeriChainIDS.API");
+        backendPath = Path.Combine(GetProjectRoot(), "Backend", "TrustIDS.API");
         aiEnginePath = Path.Combine(GetProjectRoot(), "Al-Engine");
         frontendPath = Path.Combine(GetProjectRoot(), "Frontend");
         blockchainPath = Path.Combine(GetProjectRoot(), "Blockchain");
@@ -630,7 +630,7 @@ public partial class Main : Form
         while (currentDir != null)
         {
             var hasProjectShape =
-                Directory.Exists(Path.Combine(currentDir.FullName, "Backend", "VeriChainIDS.API")) &&
+                Directory.Exists(Path.Combine(currentDir.FullName, "Backend", "TrustIDS.API")) &&
                 Directory.Exists(Path.Combine(currentDir.FullName, "Frontend")) &&
                 Directory.Exists(Path.Combine(currentDir.FullName, "Al-Engine"));
             if (hasProjectShape)

@@ -1,22 +1,22 @@
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ClosedXML.Excel;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 public class ReportsController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly ILogger<ReportsController> _logger;
 
-    public ReportsController(VeriChainIDSDbContext db, ILogger<ReportsController> logger)
+    public ReportsController(TrustIDSDbContext db, ILogger<ReportsController> logger)
     {
         _db = db;
         _logger = logger;
@@ -111,7 +111,7 @@ public class ReportsController : ControllerBase
         var closedTickets = tickets.Count(t => t.Status == "CLOSED");
         var inProgressTickets = tickets.Count(t => t.Status == "IN_PROGRESS");
 
-        var tenantName = "VeriChainIDS SOC";
+        var tenantName = "TrustIDS SOC";
         if (currentTenantId.HasValue)
         {
             var tenant = await _db.Tenants.FindAsync(currentTenantId.Value);
@@ -121,7 +121,7 @@ public class ReportsController : ControllerBase
         var workbook = new ClosedXML.Excel.XLWorkbook();
         var wsSummary = workbook.Worksheets.Add("Tổng Quan");
 
-        wsSummary.Cell("A1").Value = "VERICHAINIDS SOC - BÁO CÁO BẢO MẬT";
+        wsSummary.Cell("A1").Value = "TRUSTIDS SOC - BÁO CÁO BẢO MẬT";
         wsSummary.Cell("A1").Style.Font.FontSize = 18;
         wsSummary.Cell("A1").Style.Font.Bold = true;
         wsSummary.Range("A1:D1").Merge();
@@ -426,7 +426,7 @@ public class ReportsController : ControllerBase
             wsAudit.Column(8).Width = 50;
         }
 
-        var fileName = $"VeriChainIDS_Report_{tenantName.Replace(" ", "_")}_{DateTime.UtcNow:yyyyMMddHHmmss}.xlsx";
+        var fileName = $"TrustIDS_Report_{tenantName.Replace(" ", "_")}_{DateTime.UtcNow:yyyyMMddHHmmss}.xlsx";
         using var ms = new MemoryStream();
         workbook.SaveAs(ms);
         ms.Position = 0;

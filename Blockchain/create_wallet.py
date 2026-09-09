@@ -1,5 +1,5 @@
 """
-Create a Cardano testnet wallet for VeriChainIDS blockchain evidence anchoring.
+Create a Cardano testnet wallet for TrustIDS blockchain evidence anchoring.
 
 The generated signing key is private. Keep Blockchain/wallet/payment.skey local
 and never commit or share it.

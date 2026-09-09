@@ -3,6 +3,8 @@ import { cn } from '../lib/utils';
 import { Theme, Alert } from '../types';
 import { formatRelativeCompactTruoc, getApiTimeMs } from '../utils/dateUtils';
 import { BlockchainBadge } from './BlockchainBadge';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Filter, Download, ShieldAlert, CheckCircle2, Clock } from 'lucide-react';
 
 interface IncidentsProps {
   theme: Theme;
@@ -12,6 +14,16 @@ interface IncidentsProps {
 }
 
 const severityOrder = { 'Critical': 0, 'High': 1, 'Medium': 2, 'Low': 3 };
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.1 } }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
+};
 
 export const Incidents = ({ theme, t, recentAlerts, setSelectedDetail }: IncidentsProps) => {
   const [severityFilter, setSeverityFilter] = useState<string>('all');
@@ -45,27 +57,37 @@ export const Incidents = ({ theme, t, recentAlerts, setSelectedDetail }: Inciden
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `VeriChainIDS_Incidents_${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `TrustIDS_Incidents_${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-4">
+    <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6">
+      
+      {/* Header & Floating Filter Bar */}
+      <motion.div variants={itemVariants} className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <h2 className={cn("text-2xl font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>{t.incidents || 'Sự Cố'}</h2>
-          <p className="text-slate-400">
-            {filtered.length} cảnh báo {filtered.length !== recentAlerts.length ? `(đã lọc từ ${recentAlerts.length})` : ''}
+          <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-rose-400 tracking-wide drop-shadow-[0_0_15px_rgba(251,191,36,0.2)]">
+            {t.incidents || 'Trung Tâm Sự Cố'}
+          </h2>
+          <p className="text-amber-400/80 font-mono text-sm mt-1 flex items-center gap-2">
+            <ShieldAlert size={14} /> 
+            {filtered.length} cảnh báo {filtered.length !== recentAlerts.length ? `(đã lọc)` : ''}
           </p>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        
+        <div className="flex gap-3 flex-wrap items-center bg-white/[0.03] p-2 rounded-2xl border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.2)] backdrop-blur-md">
+          <div className="flex items-center gap-2 px-3 border-r border-white/10">
+            <Filter size={16} className="text-slate-400" />
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Lọc</span>
+          </div>
           <select
             value={severityFilter}
             onChange={e => setSeverityFilter(e.target.value)}
-            className={cn("border rounded-lg px-3 py-1.5 text-xs", theme === 'dark' ? "bg-slate-800 border-slate-700 text-slate-300" : "bg-slate-100 border-slate-200 text-slate-700")}
+            className="bg-black/30 border border-white/5 text-slate-300 rounded-xl px-4 py-2 text-sm font-medium transition-all focus:ring-2 focus:ring-amber-500/50 outline-none hover:bg-white/5"
           >
-            <option value="all">Tất cả mức</option>
+            <option value="all">Mọi mức độ</option>
             <option value="Critical">Critical</option>
             <option value="High">High</option>
             <option value="Medium">Medium</option>
@@ -74,9 +96,9 @@ export const Incidents = ({ theme, t, recentAlerts, setSelectedDetail }: Inciden
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            className={cn("border rounded-lg px-3 py-1.5 text-xs", theme === 'dark' ? "bg-slate-800 border-slate-700 text-slate-300" : "bg-slate-100 border-slate-200 text-slate-700")}
+            className="bg-black/30 border border-white/5 text-slate-300 rounded-xl px-4 py-2 text-sm font-medium transition-all focus:ring-2 focus:ring-amber-500/50 outline-none hover:bg-white/5"
           >
-            <option value="all">Tất cả trạng thái</option>
+            <option value="all">Mọi trạng thái</option>
             <option value="Open">Open</option>
             <option value="Acknowledged">Acknowledged</option>
             <option value="Investigating">Investigating</option>
@@ -84,85 +106,88 @@ export const Incidents = ({ theme, t, recentAlerts, setSelectedDetail }: Inciden
           </select>
           <button
             onClick={handleExport}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors"
+            className="bg-[var(--color-brand-cyan)]/10 hover:bg-[var(--color-brand-cyan)]/20 text-[var(--color-brand-cyan)] border border-[var(--color-brand-cyan)]/30 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-[0_0_10px_rgba(0,240,255,0.1)] flex items-center gap-2 ml-2"
           >
-            Export CSV
+            <Download size={16} /> Export CSV
           </button>
         </div>
-      </div>
+      </motion.div>
 
-      <div className={cn("border rounded-xl overflow-hidden transition-colors", theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm")}>
+      {/* Main Glassmorphism Table */}
+      <motion.div variants={itemVariants} className="glass-panel rounded-3xl border border-white/5 flex flex-col overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.5)] relative">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-rose-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+        
         {filtered.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left table-fixed">
-              <thead>
-                <tr className={cn("text-[10px] uppercase tracking-wider text-slate-500", theme === 'dark' ? "bg-slate-950/50" : "bg-slate-50")}>
-                  <th className="px-4 py-4 font-medium w-12">#</th>
-                  <th className="px-4 py-4 font-medium w-20">{t.severity || 'Mức Độ'}</th>
-                  <th className="px-4 py-4 font-medium w-28">Loại</th>
-                  <th className="px-4 py-4 font-medium">{t.message || 'Mô Tả'}</th>
-                  <th className="px-4 py-4 font-medium w-32">IP Nguồn</th>
-                  <th className="px-4 py-4 font-medium w-32">Server</th>
-                  <th className="px-4 py-4 font-medium w-24">MITRE</th>
-                  <th className="px-4 py-4 font-medium w-28">Trạng Thái</th>
-                  <th className="px-4 py-4 font-medium w-32">Proof</th>
-                  <th className="px-4 py-4 font-medium w-24">{t.time || 'Thời Gian'}</th>
-                  <th className="px-4 py-4 font-medium w-20">Action</th>
+          <div className="overflow-x-auto relative z-10 custom-scrollbar min-h-[500px]">
+            <table className="w-full text-left table-fixed border-collapse">
+              <thead className="sticky top-0 z-20">
+                <tr className="text-[10px] uppercase tracking-widest font-black bg-[#0a0f1c]/90 text-slate-500 backdrop-blur-xl border-b border-white/10">
+                  <th className="px-6 py-5 w-16">#</th>
+                  <th className="px-6 py-5 w-24">Mức Độ</th>
+                  <th className="px-6 py-5 w-32">Loại Cảnh Báo</th>
+                  <th className="px-6 py-5">Nội Dung</th>
+                  <th className="px-6 py-5 w-32">IP Nguồn</th>
+                  <th className="px-6 py-5 w-32">Máy Chủ</th>
+                  <th className="px-6 py-5 w-24">MITRE</th>
+                  <th className="px-6 py-5 w-32">Trạng Thái</th>
+                  <th className="px-6 py-5 w-32">Proof</th>
+                  <th className="px-6 py-5 w-28 text-right">Thời Gian</th>
                 </tr>
               </thead>
-              <tbody className={cn("divide-y", theme === 'dark' ? "divide-slate-800" : "divide-slate-100")}>
+              <tbody className="divide-y divide-white/5">
                 {filtered.map((alert, i) => (
-                  <tr key={alert.id} className={cn("transition-colors cursor-pointer", theme === 'dark' ? "hover:bg-slate-800/30" : "hover:bg-slate-50")}>
-                    <td className="px-4 py-4 text-xs text-slate-500">#{i + 1}</td>
-                    <td className="px-4 py-4">
+                  <tr key={alert.id} 
+                    className="transition-all duration-200 cursor-pointer group hover:bg-white/[0.04]"
+                    onClick={() => setSelectedDetail({ type: 'incident', data: alert })}
+                  >
+                    <td className="px-6 py-5 text-xs text-slate-600 font-mono font-bold">#{i + 1}</td>
+                    <td className="px-6 py-5">
                       <span className={cn(
-                        "text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap inline-block",
-                        alert.severity === 'Critical' ? "bg-rose-500/10 text-rose-500 border border-rose-500/20" :
-                        alert.severity === 'High' ? "bg-orange-500/10 text-orange-500 border border-orange-500/20" :
-                        alert.severity === 'Medium' ? "bg-amber-500/10 text-amber-500 border border-amber-500/20" :
-                        "bg-blue-500/10 text-blue-500 border border-blue-500/20"
+                        "text-[10px] font-black px-3 py-1.5 rounded-lg whitespace-nowrap inline-block uppercase tracking-wider",
+                        alert.severity === 'Critical' ? "bg-rose-500/20 text-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.3)] border border-rose-500/30" :
+                        alert.severity === 'High' ? "bg-orange-500/20 text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.3)] border border-orange-500/30" :
+                        alert.severity === 'Medium' ? "bg-amber-500/20 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.3)] border border-amber-500/30" :
+                        "bg-blue-500/20 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.3)] border border-blue-500/30"
                       )}>
                         {alert.severity || '—'}
                       </span>
                     </td>
-                    <td className="px-4 py-4 text-xs text-slate-400 break-words">{alert.alertType || '—'}</td>
-                    <td className={cn("px-4 py-4 text-sm break-words", theme === 'dark' ? "text-slate-200" : "text-slate-700")}>
-                      <div className="line-clamp-2" title={alert.title || alert.message || '—'}>
+                    <td className="px-6 py-5 text-xs font-bold text-slate-400 break-words group-hover:text-white transition-colors">{alert.alertType || '—'}</td>
+                    <td className="px-6 py-5 text-sm break-words text-slate-300 group-hover:text-white transition-colors">
+                      <div className="line-clamp-2 font-medium" title={alert.title || alert.message || '—'}>
                         {alert.title || alert.message || '—'}
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-xs font-mono text-slate-400 break-all">{alert.sourceIp || '—'}</td>
-                    <td className="px-4 py-4 text-xs text-slate-400 break-words">
+                    <td className="px-6 py-5 text-xs font-mono font-bold text-[var(--color-brand-cyan)] break-all opacity-80 group-hover:opacity-100 transition-opacity drop-shadow-[0_0_5px_rgba(0,240,255,0.3)]">{alert.sourceIp || '—'}</td>
+                    <td className="px-6 py-5 text-xs font-medium text-slate-400 break-words group-hover:text-slate-200 transition-colors">
                       <div className="line-clamp-2" title={alert.serverName || alert.targetAsset || '—'}>
                         {alert.serverName || alert.targetAsset || '—'}
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <span className={cn("text-[10px] px-1.5 py-0.5 rounded font-mono break-all inline-block", theme === 'dark' ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-500")}>
+                    <td className="px-6 py-5">
+                      <span className="text-[10px] px-2.5 py-1.5 rounded-lg font-mono font-black break-all inline-block bg-[var(--color-brand-purple)]/10 text-purple-400 border border-purple-500/20">
                         {alert.mitreTechnique || alert.mitreTactic || alert.mitre || '—'}
                       </span>
                     </td>
-                    <td className="px-4 py-4">
-                      <span className={cn(
-                        "text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap inline-block",
-                        alert.status === 'Resolved' || alert.status === 'Closed' || alert.status === 'resolved' || alert.status === 'closed' ? "bg-emerald-500/10 text-emerald-500" :
-                        alert.status === 'Investigating' || alert.status === 'Acknowledged' || alert.status === 'acknowledged' ? "bg-blue-500/10 text-blue-500" :
-                        "bg-slate-500/10 text-slate-400"
-                      )}>
-                        {alert.status || 'Open'}
-                      </span>
+                    <td className="px-6 py-5">
+                      <div className="flex items-center gap-2">
+                        {alert.status === 'Resolved' || alert.status === 'Closed' ? <CheckCircle2 size={14} className="text-emerald-400"/> : <Clock size={14} className="text-slate-400"/>}
+                        <span className={cn(
+                          "text-[10px] font-bold",
+                          alert.status === 'Resolved' || alert.status === 'Closed' ? "text-emerald-400" :
+                          alert.status === 'Investigating' ? "text-blue-400" :
+                          "text-slate-400"
+                        )}>
+                          {alert.status || 'Open'}
+                        </span>
+                      </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td className="px-6 py-5">
                       <BlockchainBadge proof={alert.blockchainProof || null} theme={theme} compact />
                     </td>
-                    <td className="px-4 py-4 text-xs text-slate-500 whitespace-nowrap">{formatRelativeCompactTruoc(alert.createdAt)}</td>
-                    <td className="px-4 py-4">
-                      <button 
-                        onClick={() => setSelectedDetail({ type: 'incident', data: alert })}
-                        className="text-blue-400 hover:underline text-xs whitespace-nowrap"
-                      >
-                        {t.details || 'Chi Tiết'}
-                      </button>
+                    <td className="px-6 py-5 text-xs text-slate-500 font-medium text-right whitespace-nowrap group-hover:text-slate-400 transition-colors">
+                      {formatRelativeCompactTruoc(alert.createdAt)}
                     </td>
                   </tr>
                 ))}
@@ -170,13 +195,17 @@ export const Incidents = ({ theme, t, recentAlerts, setSelectedDetail }: Inciden
             </table>
           </div>
         ) : (
-          <div className="p-12 text-center text-slate-500">
-            {recentAlerts.length === 0
-              ? 'Chưa có cảnh báo nào — Agent chưa gửi log hoặc AI chưa phát hiện bất thường.'
-              : 'Không có cảnh báo nào khớp với bộ lọc hiện tại.'}
+          <div className="p-20 text-center flex flex-col items-center justify-center min-h-[500px] relative z-10">
+            <ShieldAlert size={64} className="mb-6 text-slate-700/50" />
+            <h3 className="text-xl font-bold text-slate-400 mb-2">Không có sự cố nào</h3>
+            <p className="text-slate-500 text-sm max-w-md">
+              {recentAlerts.length === 0
+                ? 'Hệ thống hiện tại an toàn, chưa ghi nhận bất kỳ cảnh báo bảo mật nào.'
+                : 'Không có cảnh báo nào khớp với bộ lọc hiện tại của bạn.'}
+            </p>
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

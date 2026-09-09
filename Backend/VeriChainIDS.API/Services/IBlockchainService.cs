@@ -1,7 +1,7 @@
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 
-namespace VeriChainIDS.API.Services;
+namespace TrustIDS.API.Services;
 
 public interface IBlockchainService
 {

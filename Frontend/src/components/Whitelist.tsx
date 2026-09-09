@@ -1,18 +1,9 @@
 import React, { useState } from 'react';
 import {
-  Shield,
-  Plus,
-  X,
-  Search,
-  RefreshCw,
-  Globe,
-  Clock,
-  CheckCircle,
-  XCircle,
-  Trash2,
-  ShieldAlert,
-  Server,
+  Shield, Plus, X, Search, RefreshCw, Globe, Clock, CheckCircle,
+  XCircle, Trash2, ShieldAlert, Server, Star
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
 import { Theme } from '../types';
 import { formatRelativeCompactTruoc } from '../utils/dateUtils';
@@ -39,16 +30,18 @@ interface WhitelistProps {
   userRole?: string;
 }
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.1 } }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
+};
+
 export const Whitelist = ({
-  theme,
-  t,
-  whitelists,
-  onRefresh,
-  onAdd,
-  onRemove,
-  servers = [],
-  selectedServerId,
-  userRole,
+  theme, t, whitelists, onRefresh, onAdd, onRemove, servers = [], selectedServerId, userRole,
 }: WhitelistProps) => {
   const isStaff = userRole === 'Staff';
   const [searchQuery, setSearchQuery] = useState('');
@@ -65,48 +58,23 @@ export const Whitelist = ({
     setTimeout(() => setNotification(null), 4000);
   };
 
-  const filtered = whitelists.filter(
-    (w) =>
-      !searchQuery ||
-      w.ipAddress.includes(searchQuery) ||
-      (w.description && w.description.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
-
-  // Lọc hiển thị: nếu có selectedServerId, chỉ hiện whitelist của server đó hoặc tenant-wide
-  const displayedWhitelists = selectedServerId
-    ? filtered.filter((w) => w.serverId === selectedServerId || w.serverId == null)
-    : filtered;
+  const filtered = whitelists.filter((w) => !searchQuery || w.ipAddress.includes(searchQuery) || (w.description && w.description.toLowerCase().includes(searchQuery.toLowerCase())));
+  const displayedWhitelists = selectedServerId ? filtered.filter((w) => w.serverId === selectedServerId || w.serverId == null) : filtered;
 
   const handleAdd = async () => {
-    if (!addIP.trim()) {
-      showNotification('error', 'Vui lòng nhập địa chỉ IP!');
-      return;
-    }
-    const ipRegex = /^(\d{1,3}\.){3}\d{1,3}$/;
-    if (!ipRegex.test(addIP.trim())) {
-      showNotification('error', 'Địa chỉ IP không hợp lệ! (vd: 192.168.1.100)');
-      return;
-    }
+    if (!addIP.trim()) return showNotification('error', 'Vui lòng nhập địa chỉ IP!');
+    if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(addIP.trim())) return showNotification('error', 'Địa chỉ IP không hợp lệ!');
+    
     setAddLoading(true);
     try {
       const ok = await onAdd(addIP.trim(), addDesc.trim() || undefined, addServerId);
       if (ok) {
-        const scope = addServerId
-          ? servers.find(s => s.id === addServerId)?.name
-          : 'tất cả servers';
-        showNotification('success', `Đã thêm ${addIP} vào Whitelist (${scope})!`);
-        setShowAddModal(false);
-        setAddIP('');
-        setAddDesc('');
-        setAddServerId(null);
-      } else {
-        showNotification('error', 'Không thể thêm IP. Có thể IP đã tồn tại!');
-      }
+        showNotification('success', `Đã thêm ${addIP} vào Whitelist!`);
+        setShowAddModal(false); setAddIP(''); setAddDesc(''); setAddServerId(null);
+      } else showNotification('error', 'Không thể thêm IP. IP có thể đã tồn tại!');
     } catch {
       showNotification('error', 'Lỗi khi thêm IP vào Whitelist!');
-    } finally {
-      setAddLoading(false);
-    }
+    } finally { setAddLoading(false); }
   };
 
   const handleRemove = async (id: string, ip: string) => {
@@ -114,228 +82,138 @@ export const Whitelist = ({
     setRemoving(id);
     try {
       const ok = await onRemove(id, ip);
-      if (ok) {
-        showNotification('success', `Đã xóa ${ip} khỏi Whitelist!`);
-      } else {
-        showNotification('error', 'Không thể xóa IP. Vui lòng thử lại!');
-      }
+      if (ok) showNotification('success', `Đã xóa ${ip} khỏi Whitelist!`);
+      else showNotification('error', 'Không thể xóa IP. Vui lòng thử lại!');
     } catch {
       showNotification('error', 'Lỗi khi xóa IP khỏi Whitelist!');
-    } finally {
-      setRemoving(null);
-    }
+    } finally { setRemoving(null); }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Notification Toast */}
-      {notification && (
-        <div className={cn(
-          "fixed top-4 right-4 z-[200] px-6 py-4 rounded-lg shadow-2xl border flex items-center gap-3 animate-in slide-in-from-top-2",
-          notification.type === 'success'
-            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500"
-            : "bg-rose-500/10 border-rose-500/30 text-rose-500"
-        )}>
-          {notification.type === 'success' ? <CheckCircle size={20} /> : <XCircle size={20} />}
-          <span className="font-medium">{notification.message}</span>
-        </div>
-      )}
+    <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6">
+      
+      <AnimatePresence>
+        {notification && (
+          <motion.div initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -50 }}
+            className={cn("fixed top-6 right-6 z-[200] px-6 py-4 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] border flex items-center gap-4 backdrop-blur-md", notification.type === 'success' ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400" : "bg-rose-500/10 border-rose-500/30 text-rose-400")}>
+            {notification.type === 'success' ? <CheckCircle size={24} /> : <XCircle size={24} />}
+            <span className="font-bold tracking-wide">{notification.message}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className={cn("text-2xl font-bold", theme === 'dark' ? 'text-white' : 'text-slate-900')}>
-            ✅ Whitelists - Trusted IPs
+          <h1 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 drop-shadow-[0_0_15px_rgba(16,185,129,0.3)] tracking-wide">
+            IP Whitelists (Trusted IPs)
           </h1>
-          <p className={cn("text-sm mt-1", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>
-            IP trong danh sách này sẽ bị bỏ qua khi có alert từ AI Engine
+          <p className="text-emerald-300/80 font-mono text-sm mt-1 flex items-center gap-2">
+            <Star size={14} /> Bỏ qua tất cả các cảnh báo AI cho những IP này
           </p>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={onRefresh}
-            className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all",
-              theme === 'dark'
-                ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
-                : "bg-slate-200 hover:bg-slate-300 text-slate-700"
-            )}
-          >
-            <RefreshCw size={16} />
-            Refresh
+        <div className="flex gap-3">
+          <button onClick={onRefresh} className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all hover:shadow-[0_0_15px_rgba(255,255,255,0.1)]">
+            <RefreshCw size={16} /> Refresh
           </button>
-          <button
-            onClick={() => {
-              setShowAddModal(true);
-              setAddServerId(selectedServerId || null);
-            }}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition-all"
-            title="Thêm IP"
-          >
-            <Plus size={16} />
-            Add IP
+          <button onClick={() => { setShowAddModal(true); setAddServerId(selectedServerId || null); }}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] hover:shadow-[0_0_25px_rgba(16,185,129,0.4)]">
+            <Plus size={16} strokeWidth={3} /> Add IP
           </button>
         </div>
+      </motion.div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-6">
+        {[
+          { icon: Shield, color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30', glow: 'group-hover:bg-emerald-500/20', shadow: 'hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)]', val: displayedWhitelists.length, label: 'Tổng IP Whitelisted' },
+          { icon: Globe, color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/30', glow: 'group-hover:bg-blue-500/20', shadow: 'hover:border-blue-500/50 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)]', val: new Set(displayedWhitelists.map(w => w.ipAddress)).size, label: 'IP duy nhất' },
+          { icon: ShieldAlert, color: 'text-purple-400', bg: 'bg-purple-500/10', border: 'border-purple-500/30', glow: 'group-hover:bg-purple-500/20', shadow: 'hover:border-purple-500/50 hover:shadow-[0_0_20px_rgba(168,85,247,0.15)]', val: displayedWhitelists.filter(w => w.description).length, label: 'Có mô tả' },
+          { icon: Server, color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/30', glow: 'group-hover:bg-amber-500/20', shadow: 'hover:border-amber-500/50 hover:shadow-[0_0_20px_rgba(245,158,11,0.15)]', val: displayedWhitelists.filter(w => w.serverId == null).length, label: 'Tenant-wide (Global)' },
+        ].map((stat, i) => (
+          <motion.div variants={itemVariants} key={i} className={cn("glass-panel p-5 rounded-3xl relative overflow-hidden group border border-white/5 transition-all duration-500", stat.shadow)}>
+            <div className={cn("absolute -top-10 -right-10 w-24 h-24 rounded-full blur-[30px] transition-all", stat.glow)}></div>
+            <div className="flex items-center gap-4 relative z-10">
+              <div className={cn("p-3 rounded-2xl border", stat.bg, stat.border)}>
+                <stat.icon className={stat.color} size={24} />
+              </div>
+              <div>
+                <p className="text-3xl font-black text-white">{stat.val}</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">{stat.label}</p>
+              </div>
+            </div>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className={cn("p-4 rounded-xl border", theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200')}>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-emerald-500/20">
-              <Shield className="text-emerald-400" size={20} />
+      <motion.div variants={itemVariants} className="glass-panel rounded-3xl border border-white/5 flex flex-col overflow-hidden relative">
+        <div className="p-6 border-b border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white/[0.02]">
+          <h3 className="text-lg font-black flex items-center gap-3 text-white tracking-wide">
+            <div className="p-2 bg-emerald-500/20 rounded-xl border border-emerald-500/30">
+              <Star size={18} className="text-emerald-400 drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
             </div>
-            <div>
-              <p className={cn("text-2xl font-bold", theme === 'dark' ? 'text-white' : 'text-slate-900')}>{displayedWhitelists.length}</p>
-              <p className={cn("text-xs", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>Tổng IP Whitelisted</p>
-            </div>
-          </div>
-        </div>
-        <div className={cn("p-4 rounded-xl border", theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200')}>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-500/20">
-              <Globe className="text-blue-400" size={20} />
-            </div>
-            <div>
-              <p className={cn("text-2xl font-bold", theme === 'dark' ? 'text-white' : 'text-slate-900')}>{new Set(displayedWhitelists.map(w => w.ipAddress)).size}</p>
-              <p className={cn("text-xs", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>IP duy nhất</p>
-            </div>
-          </div>
-        </div>
-        <div className={cn("p-4 rounded-xl border", theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200')}>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-purple-500/20">
-              <ShieldAlert className="text-purple-400" size={20} />
-            </div>
-            <div>
-              <p className={cn("text-2xl font-bold", theme === 'dark' ? 'text-white' : 'text-slate-900')}>{displayedWhitelists.filter(w => w.description).length}</p>
-              <p className={cn("text-xs", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>Có mô tả</p>
-            </div>
-          </div>
-        </div>
-        <div className={cn("p-4 rounded-xl border", theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200')}>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-amber-500/20">
-              <Server className="text-amber-400" size={20} />
-            </div>
-            <div>
-              <p className={cn("text-2xl font-bold", theme === 'dark' ? 'text-white' : 'text-slate-900')}>
-                {displayedWhitelists.filter((w) => w.serverId == null).length}
-              </p>
-              <p className={cn("text-xs", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>Tenant-wide</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className={cn("rounded-xl border overflow-hidden", theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200')}>
-        <div className="p-4 border-b border-inherit flex items-center justify-between gap-3">
-          <h3 className={cn("text-sm font-semibold", theme === 'dark' ? 'text-slate-300' : 'text-slate-700')}>
-            📋 Whitelisted IPs ({displayedWhitelists.length})
-            {selectedServerId && (
-              <span className="ml-2 text-xs text-blue-400">
-                — lọc theo: {servers.find(s => s.id === selectedServerId)?.name || selectedServerId}
-              </span>
-            )}
+            Danh sách Trusted IPs ({displayedWhitelists.length})
+            {selectedServerId && <span className="ml-2 text-xs text-blue-400/80 font-medium">— Lọc theo: {servers.find(s => s.id === selectedServerId)?.name}</span>}
           </h3>
-          <div className="relative">
-            <Search size={14} className={cn("absolute left-3 top-1/2 -translate-y-1/2", theme === 'dark' ? 'text-slate-500' : 'text-slate-400')} />
-            <input
-              type="text"
-              placeholder="Tìm IP, mô tả..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={cn(
-                "pl-8 pr-3 py-1.5 rounded-lg border text-xs outline-none w-48 transition-all",
-                theme === 'dark'
-                  ? "bg-slate-800 border-slate-700 text-slate-200 placeholder-slate-500 focus:border-blue-500"
-                  : "bg-slate-50 border-slate-300 text-slate-700 placeholder-slate-400 focus:border-blue-500"
-              )}
-            />
+          <div className="relative w-full sm:w-72">
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input type="text" placeholder="Lọc IP, mô tả..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all font-medium text-sm" />
           </div>
         </div>
 
         {displayedWhitelists.length === 0 ? (
-          <div className="p-8 text-center">
-            <Shield className={cn("mx-auto mb-3 h-10 w-10", theme === 'dark' ? 'text-slate-600' : 'text-slate-300')} />
-            <p className={cn("text-sm", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>
-              Không có IP nào trong Whitelist
-            </p>
-            <p className={cn("text-xs mt-1", theme === 'dark' ? 'text-slate-500' : 'text-slate-400')}>
-              Nhấn "Add IP" để thêm IP đáng tin cậy
-            </p>
+          <div className="p-20 text-center flex flex-col items-center justify-center">
+            <Shield size={64} className="mb-6 text-emerald-500/20" />
+            <h3 className="text-xl font-bold text-slate-400 mb-2">Chưa có IP nào được thêm vào Whitelist</h3>
+            <p className="text-slate-500 text-sm">Nhấn "Add IP" để thiết lập danh sách tin cậy.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto custom-scrollbar">
+            <table className="w-full text-left table-fixed min-w-[1000px] border-collapse">
               <thead>
-                <tr className={cn(theme === 'dark' ? 'bg-slate-800/50 text-slate-400' : 'bg-slate-50 text-slate-500')}>
-                  <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wider">IP Address</th>
-                  <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wider">Server</th>
-                  <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wider">Mô tả</th>
-                  <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wider">Ngày thêm</th>
-                  <th className="px-4 py-3 text-right font-semibold text-xs uppercase tracking-wider">Action</th>
+                <tr className="text-[10px] uppercase tracking-widest font-black bg-[#0a0f1c]/90 text-slate-500 backdrop-blur-xl border-b border-white/10">
+                  <th className="px-6 py-5 w-48">IP Address</th>
+                  <th className="px-6 py-5 w-48">Server</th>
+                  <th className="px-6 py-5 w-64">Mô Tả</th>
+                  <th className="px-6 py-5 w-40">Ngày Thêm</th>
+                  <th className="px-6 py-5 w-32 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className={cn("divide-y", theme === 'dark' ? 'divide-slate-700' : 'divide-slate-100')}>
+              <tbody className="divide-y divide-white/5">
                 {displayedWhitelists.map((w) => (
-                  <tr
-                    key={w.id}
-                    className={cn(
-                      "transition-colors",
-                      theme === 'dark' ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50'
-                    )}
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <Globe size={14} className="text-emerald-500 shrink-0" />
-                        <span className={cn("font-mono font-medium text-emerald-400", theme === 'dark' ? 'text-slate-200' : 'text-slate-800')}>
-                          {w.ipAddress}
-                        </span>
+                  <tr key={w.id} className="transition-all duration-200 hover:bg-white/[0.04] group">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-black/30 border border-white/5 group-hover:border-emerald-500/30 transition-colors">
+                          <Globe size={14} className="text-slate-400 group-hover:text-emerald-400 transition-colors" />
+                        </div>
+                        <span className="font-mono font-bold text-emerald-400 tracking-wider">{w.ipAddress}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-6 py-4">
                       {w.serverId && w.serverName ? (
-                        <span className={cn(
-                          "inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium",
-                          theme === 'dark' ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' : 'bg-blue-100 text-blue-600 border border-blue-200'
-                        )}>
-                          <Server size={12} />
-                          {w.serverName}
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                          <Server size={12} /> {w.serverName}
                         </span>
                       ) : (
-                        <span className={cn("text-xs italic", theme === 'dark' ? 'text-slate-500' : 'text-slate-400')}>
-                          Tất cả servers
-                        </span>
+                        <span className="text-xs font-medium text-slate-500 bg-white/5 px-3 py-1 rounded-lg border border-white/5">Global (Tất cả)</span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className={cn("text-sm", theme === 'dark' ? 'text-slate-300' : 'text-slate-600')}>
-                        {w.description || <span className={cn("italic", theme === 'dark' ? 'text-slate-500' : 'text-slate-400')}>Không có mô tả</span>}
+                    <td className="px-6 py-4">
+                      <span className={cn("text-sm", w.description ? "text-slate-300" : "italic text-slate-500")}>
+                        {w.description || "Không có mô tả"}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
-                        <Clock size={12} className={cn(theme === 'dark' ? 'text-slate-500' : 'text-slate-400')} />
-                        <span className={cn("text-xs", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>
-                          {formatRelativeCompactTruoc(w.createdAt)}
-                        </span>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2 text-slate-400">
+                        <Clock size={14} />
+                        <span className="text-xs font-medium">{formatRelativeCompactTruoc(w.createdAt)}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => handleRemove(w.id, w.ipAddress)}
-                        disabled={removing === w.id}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-medium bg-rose-600/20 text-rose-400 border border-rose-500/30 hover:bg-rose-600/30 transition-all disabled:opacity-50"
-                      >
-                        {removing === w.id ? (
-                          <RefreshCw size={12} className="animate-spin" />
-                        ) : (
-                          <Trash2 size={12} />
-                        )}
-                          Xóa
-                        </button>
+                    <td className="px-6 py-4 text-right">
+                      <button onClick={() => handleRemove(w.id, w.ipAddress)} disabled={removing === w.id}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 hover:shadow-[0_0_15px_rgba(244,63,94,0.3)] transition-all disabled:opacity-50">
+                        {removing === w.id ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />} Xóa
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -343,116 +221,56 @@ export const Whitelist = ({
             </table>
           </div>
         )}
-      </div>
+      </motion.div>
 
-      {/* Add Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className={cn(
-            "w-full max-w-md rounded-2xl border p-6 shadow-2xl",
-            theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'
-          )}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className={cn("text-lg font-bold", theme === 'dark' ? 'text-white' : 'text-slate-900')}>
-                ✅ Thêm IP vào Whitelist
-              </h3>
-              <button onClick={() => setShowAddModal(false)} className={cn("p-1 rounded hover:bg-slate-700", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className={cn("block text-xs font-medium mb-1", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>
-                  IP Address *
-                </label>
-                <input
-                  type="text"
-                  placeholder="vd: 192.168.1.100"
-                  value={addIP}
-                  onChange={(e) => setAddIP(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
-                  className={cn(
-                    "w-full px-3 py-2 rounded-lg border text-sm outline-none font-mono",
-                    theme === 'dark'
-                      ? "bg-slate-800 border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500"
-                      : "bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-emerald-500"
-                  )}
-                />
+      <AnimatePresence>
+        {showAddModal && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a0f1c]/80 backdrop-blur-md">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0a0f1c] p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)] relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-cyan-500"></div>
+              
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                  <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/30"><Star size={18} className="text-emerald-400" /></div>
+                  Thêm Whitelist IP
+                </h3>
+                <button onClick={() => setShowAddModal(false)} className="p-2 rounded-xl hover:bg-white/5 text-slate-400 transition-colors"><X size={20} /></button>
               </div>
 
-              <div>
-                <label className={cn("block text-xs font-medium mb-1", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>
-                  Áp dụng cho *
-                </label>
-                <select
-                  value={addServerId || ''}
-                  onChange={(e) => setAddServerId(e.target.value || null)}
-                  className={cn(
-                    "w-full px-3 py-2 rounded-lg border text-sm outline-none",
-                    theme === 'dark'
-                      ? "bg-slate-800 border-slate-700 text-white"
-                      : "bg-white border-slate-300 text-slate-900"
-                  )}
-                >
-                  <option value="">Tất cả servers (tenant-wide)</option>
-                  {servers.map((server) => (
-                    <option key={server.id} value={server.id}>
-                      {server.name}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs text-slate-500 mt-1">
-                  {addServerId
-                    ? `Whitelist chỉ áp dụng cho server: ${servers.find(s => s.id === addServerId)?.name}`
-                    : 'Whitelist áp dụng cho TẤT CẢ servers trong tenant'}
-                </p>
+              <div className="space-y-5">
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">IP Address <span className="text-emerald-500">*</span></label>
+                  <input type="text" placeholder="vd: 192.168.1.100" value={addIP} onChange={(e) => setAddIP(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
+                    className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white font-mono text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Phạm vi áp dụng <span className="text-emerald-500">*</span></label>
+                  <select value={addServerId || ''} onChange={(e) => setAddServerId(e.target.value || null)}
+                    className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                    <option value="">Tất cả servers (Global)</option>
+                    {servers.map((server) => <option key={server.id} value={server.id}>{server.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mô tả lý do (Tùy chọn)</label>
+                  <textarea placeholder="vd: IP văn phòng công ty..." value={addDesc} onChange={(e) => setAddDesc(e.target.value)} rows={2}
+                    className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-slate-300 text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 resize-none" />
+                </div>
+                <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-medium leading-relaxed">
+                  💡 Các IP trong danh sách Whitelist sẽ được AI Engine tự động bỏ qua khi phân tích, giúp giảm cảnh báo giả.
+                </div>
               </div>
 
-              <div>
-                <label className={cn("block text-xs font-medium mb-1", theme === 'dark' ? 'text-slate-400' : 'text-slate-500')}>
-                  Mô tả (tùy chọn)
-                </label>
-                <textarea
-                  placeholder="vd: IP của công ty — được phép truy cập Internal Dashboard"
-                  value={addDesc}
-                  onChange={(e) => setAddDesc(e.target.value)}
-                  rows={2}
-                  className={cn(
-                    "w-full px-3 py-2 rounded-lg border text-sm outline-none resize-none",
-                    theme === 'dark'
-                      ? "bg-slate-800 border-slate-700 text-white placeholder-slate-500"
-                      : "bg-white border-slate-300 text-slate-900 placeholder-slate-400"
-                  )}
-                />
+              <div className="flex gap-4 mt-8">
+                <button onClick={() => setShowAddModal(false)} className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold text-sm transition-all">Hủy</button>
+                <button onClick={handleAdd} disabled={addLoading || !addIP.trim()} className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+                  {addLoading ? <RefreshCw size={18} className="animate-spin" /> : <Plus size={18} />} Thêm IP
+                </button>
               </div>
-              <div className={cn("p-3 rounded-lg text-xs", theme === 'dark' ? 'bg-blue-500/10 border border-blue-500/20 text-blue-400' : 'bg-blue-50 border border-blue-200 text-blue-600')}>
-                💡 IP trong Whitelist sẽ không tạo alert khi AI Engine phát hiện bất thường từ IP này.
-              </div>
-            </div>
-
-            <div className="flex gap-3 mt-6">
-              <button
-                onClick={() => setShowAddModal(false)}
-                className={cn(
-                  "flex-1 py-2.5 rounded-lg border font-medium text-sm transition-all",
-                  theme === 'dark' ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-                )}
-              >
-                Hủy
-              </button>
-              <button
-                onClick={handleAdd}
-                disabled={addLoading || !addIP.trim()}
-                className="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {addLoading ? <RefreshCw size={16} className="animate-spin" /> : <Plus size={16} />}
-                Thêm Whitelist
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 };

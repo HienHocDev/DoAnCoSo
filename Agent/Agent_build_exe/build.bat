@@ -2,7 +2,7 @@
 chcp 65001 >nul 2>&1
 echo.
 echo ============================================================
-echo   VeriChainIDS — build VeriChainIDSAgent + VeriChainIDSDebug
+echo   TrustIDS — build TrustIDSAgent + TrustIDSDebug
 echo ============================================================
 echo.
 
@@ -42,8 +42,8 @@ if errorlevel 1 (
 )
 
 echo [3/6] Stop running exe (if any)...
-taskkill /F /IM VeriChainIDSAgent.exe >nul 2>&1
-taskkill /F /IM VeriChainIDSDebug.exe >nul 2>&1
+taskkill /F /IM TrustIDSAgent.exe >nul 2>&1
+taskkill /F /IM TrustIDSDebug.exe >nul 2>&1
 timeout /t 2 /nobreak >nul
 
 echo [4/6] Clean dist\build...
@@ -53,15 +53,15 @@ if exist "__pycache__" rmdir /s /q "__pycache__"
 mkdir dist >nul 2>&1
 
 echo [5/6] PyInstaller...
-python -m PyInstaller VeriChainIDSAgent.spec --clean --noconfirm
+python -m PyInstaller TrustIDSAgent.spec --clean --noconfirm
 if errorlevel 1 (
-    echo [ERROR] VeriChainIDSAgent build failed
+    echo [ERROR] TrustIDSAgent build failed
     pause
     exit /b 1
 )
-python -m PyInstaller VeriChainIDSDebug.spec --clean --noconfirm
+python -m PyInstaller TrustIDSDebug.spec --clean --noconfirm
 if errorlevel 1 (
-    echo [ERROR] VeriChainIDSDebug build failed
+    echo [ERROR] TrustIDSDebug build failed
     pause
     exit /b 1
 )
@@ -92,18 +92,18 @@ if "%COPY_OK%"=="0" (
 )
 
 REM === [7/7] Tạo file ZIP chứa Agent + Driver (Sửa lỗi !ZIP_FILES!) ===
-echo [7/7] Packaging VeriChainIDSAgent.zip...
-if exist "dist\VeriChainIDSAgent.zip" del /f /q "dist\VeriChainIDSAgent.zip" >nul 2>&1
+echo [7/7] Packaging TrustIDSAgent.zip...
+if exist "dist\TrustIDSAgent.zip" del /f /q "dist\TrustIDSAgent.zip" >nul 2>&1
 
-set "Z_AGENT=dist\VeriChainIDSAgent.exe"
-set "Z_DEBUG=dist\VeriChainIDSDebug.exe"
+set "Z_AGENT=dist\TrustIDSAgent.exe"
+set "Z_DEBUG=dist\TrustIDSDebug.exe"
 set "Z_DLL=dist\WinDivert64.dll"
 set "Z_SYS=dist\WinDivert64.sys"
 
-powershell -NoProfile -Command "$files = @('%Z_AGENT%', '%Z_DEBUG%', '%Z_DLL%', '%Z_SYS%') | Where-Object { Test-Path $_ }; if ($files) { Compress-Archive -Path $files -DestinationPath 'dist\VeriChainIDSAgent.zip' -Force; exit 0 } else { exit 1 }"
+powershell -NoProfile -Command "$files = @('%Z_AGENT%', '%Z_DEBUG%', '%Z_DLL%', '%Z_SYS%') | Where-Object { Test-Path $_ }; if ($files) { Compress-Archive -Path $files -DestinationPath 'dist\TrustIDSAgent.zip' -Force; exit 0 } else { exit 1 }"
 
 if not errorlevel 1 (
-    for %%A in ("dist\VeriChainIDSAgent.zip") do echo    [OK] VeriChainIDSAgent.zip  %%~zA bytes
+    for %%A in ("dist\TrustIDSAgent.zip") do echo    [OK] TrustIDSAgent.zip  %%~zA bytes
 ) else (
     echo    [FAIL] Zip packaging failed - No files found
 )
@@ -113,11 +113,11 @@ echo ============================================================
 echo   Build Complete
 echo ============================================================
 echo.
-if exist "dist\VeriChainIDSAgent.exe" (
-    for %%A in ("dist\VeriChainIDSAgent.exe") do echo  [OK] dist\VeriChainIDSAgent.exe     %%~zA bytes
+if exist "dist\TrustIDSAgent.exe" (
+    for %%A in ("dist\TrustIDSAgent.exe") do echo  [OK] dist\TrustIDSAgent.exe     %%~zA bytes
 )
-if exist "dist\VeriChainIDSDebug.exe" (
-    for %%A in ("dist\VeriChainIDSDebug.exe") do echo  [OK] dist\VeriChainIDSDebug.exe     %%~zA bytes
+if exist "dist\TrustIDSDebug.exe" (
+    for %%A in ("dist\TrustIDSDebug.exe") do echo  [OK] dist\TrustIDSDebug.exe     %%~zA bytes
 )
 if exist "dist\WinDivert64.dll" (
     for %%A in ("dist\WinDivert64.dll") do echo  [OK] dist\WinDivert64.dll       %%~zA bytes
@@ -125,8 +125,8 @@ if exist "dist\WinDivert64.dll" (
 if exist "dist\WinDivert64.sys" (
     for %%A in ("dist\WinDivert64.sys") do echo  [OK] dist\WinDivert64.sys       %%~zA bytes
 )
-if exist "dist\VeriChainIDSAgent.zip" (
-    for %%A in ("dist\VeriChainIDSAgent.zip") do echo  [OK] dist\VeriChainIDSAgent.zip     %%~zA bytes
+if exist "dist\TrustIDSAgent.zip" (
+    for %%A in ("dist\TrustIDSAgent.zip") do echo  [OK] dist\TrustIDSAgent.zip     %%~zA bytes
 )
 echo.
 pause

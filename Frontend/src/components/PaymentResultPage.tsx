@@ -77,7 +77,7 @@ export const PaymentResultPage = ({ theme, onGoToDashboard, onRetry, demoResult 
           <Shield size={20} className="text-white" />
         </div>
         <span className={cn('text-lg font-bold', dark ? 'text-white' : 'text-slate-900')}>
-          VeriChainIDS
+          TrustIDS
         </span>
       </div>
 
@@ -231,7 +231,7 @@ export const PaymentResultPage = ({ theme, onGoToDashboard, onRetry, demoResult 
 
       {/* Footer note */}
       <p className={cn('mt-8 text-xs', dark ? 'text-slate-600' : 'text-slate-400')}>
-        Giao dịch được bảo mật bởi VeriChainIDS · SSL 256-bit
+        Giao dịch được bảo mật bởi TrustIDS · SSL 256-bit
       </p>
 
       {/* CSS animation for progress bar */}

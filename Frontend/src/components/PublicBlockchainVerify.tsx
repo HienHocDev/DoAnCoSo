@@ -55,7 +55,7 @@ export const PublicBlockchainVerify = ({ theme }: PublicBlockchainVerifyProps) =
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `verichainids-proof-${result.txHash.slice(0, 12)}.json`;
+    a.download = `TrustIDS-proof-${result.txHash.slice(0, 12)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -71,7 +71,7 @@ export const PublicBlockchainVerify = ({ theme }: PublicBlockchainVerifyProps) =
           </div>
           <div>
             <h1 className="text-2xl font-bold">Public Blockchain Verification</h1>
-            <p className="text-sm text-slate-500">VeriChainIDS evidence proof</p>
+            <p className="text-sm text-slate-500">TrustIDS evidence proof</p>
           </div>
         </div>
 

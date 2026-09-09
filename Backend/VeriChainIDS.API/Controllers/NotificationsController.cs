@@ -1,26 +1,26 @@
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Hubs;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Hubs;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
 public class NotificationsController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly IHubContext<AlertHub, IAlertHub> _hub;
     private readonly ILogger<NotificationsController> _logger;
 
     public NotificationsController(
-        VeriChainIDSDbContext db,
+        TrustIDSDbContext db,
         IHubContext<AlertHub, IAlertHub> hub,
         ILogger<NotificationsController> logger)
     {

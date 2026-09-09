@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 
-namespace VeriChainIDS.API.Extensions;
+namespace TrustIDS.API.Extensions;
 
 public static class HttpContextExtensions
 {

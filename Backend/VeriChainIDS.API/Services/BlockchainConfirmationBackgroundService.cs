@@ -1,7 +1,7 @@
-using VeriChainIDS.API.Data;
+using TrustIDS.API.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Services;
+namespace TrustIDS.API.Services;
 
 public class BlockchainConfirmationBackgroundService : BackgroundService
 {
@@ -61,7 +61,7 @@ public class BlockchainConfirmationBackgroundService : BackgroundService
     private async Task ConfirmPendingRecordsAsync(CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<VeriChainIDSDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TrustIDSDbContext>();
         var blockchain = scope.ServiceProvider.GetRequiredService<IBlockchainService>();
 
         var records = await db.BlockchainRecords
@@ -101,7 +101,7 @@ public class BlockchainConfirmationBackgroundService : BackgroundService
     private async Task RetryDueFailedRecordsAsync(CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<VeriChainIDSDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TrustIDSDbContext>();
         var blockchain = scope.ServiceProvider.GetRequiredService<IBlockchainService>();
         var now = DateTime.UtcNow;
         var maxRetries = GetMaxRetries();

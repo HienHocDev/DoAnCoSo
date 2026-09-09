@@ -1,15 +1,15 @@
 using System.Net.Http.Json;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Hubs;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Hubs;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace VeriChainIDS.API.Services;
+namespace TrustIDS.API.Services;
 
 /// <summary>
 /// Background service check health của Agent định kỳ.
@@ -70,7 +70,7 @@ public class AgentHealthBackgroundService : BackgroundService
     private async Task CheckAllAgentsHealthAsync(CancellationToken ct)
     {
         using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<VeriChainIDSDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TrustIDSDbContext>();
 
         var servers = await db.Servers
             .Where(s => !string.IsNullOrEmpty(s.HealthUrl))
@@ -92,7 +92,7 @@ public class AgentHealthBackgroundService : BackgroundService
         var cutoff = DateTime.UtcNow.AddSeconds(-StaleTimeoutSeconds);
 
         using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<VeriChainIDSDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TrustIDSDbContext>();
 
         var stale = await db.Servers
             .Where(s => s.Status == "Online" &&
@@ -185,7 +185,7 @@ public class AgentHealthBackgroundService : BackgroundService
         if (wasHealthy != isHealthyNow)
         {
             using var scope = _scopeFactory.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<VeriChainIDSDbContext>();
+            var db = scope.ServiceProvider.GetRequiredService<TrustIDSDbContext>();
 
             var dbServer = await db.Servers.FindAsync(server.Id);
             if (dbServer != null)

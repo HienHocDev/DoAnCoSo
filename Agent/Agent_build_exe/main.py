@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VeriChainIDS Agent v3 — chạy nền: WinForms nhập key/URL, icon khay hệ thống, menu giống ứng dụng Windows.
+TrustIDS Agent v3 — chạy nền: WinForms nhập key/URL, icon khay hệ thống, menu giống ứng dụng Windows.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import traceback
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-LOG_DIR = Path(os.getenv("LOCALAPPDATA", tempfile.gettempdir())) / "VeriChainIDS" / "logs"
+LOG_DIR = Path(os.getenv("LOCALAPPDATA", tempfile.gettempdir())) / "TrustIDS" / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 _IS_FROZEN = getattr(sys, "frozen", False)
@@ -32,7 +32,7 @@ logging.basicConfig(
     format="%(asctime)s  %(levelname)-8s  %(message)s",
     handlers=_LOG_HANDLERS,
 )
-logger = logging.getLogger("VeriChainIDS")
+logger = logging.getLogger("TrustIDS")
 
 # subprocess: ẩn cửa sổ console khi chạy exe
 _CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -43,7 +43,7 @@ _tray_icon: Any = None
 
 
 def _config_path() -> Path:
-    p = Path(os.getenv("APPDATA", "")) / "VeriChainIDS"
+    p = Path(os.getenv("APPDATA", "")) / "TrustIDS"
     p.mkdir(parents=True, exist_ok=True)
     return p / "config.json"
 
@@ -73,7 +73,7 @@ def _powershell_escape(s: str) -> str:
 def _ask_connection_dialog(
     default_url: str = "http://localhost:5000",
     default_key: str = "",
-    title: str = "VeriChainIDS — Kết nối",
+    title: str = "TrustIDS — Kết nối",
 ) -> Optional[dict]:
     """
     Form WinForms (PowerShell): Backend URL + API Key.
@@ -136,7 +136,7 @@ $form.Controls.Add($cancel)
 $hint = New-Object System.Windows.Forms.Label
 $hint.Location = New-Object System.Drawing.Point(15, 162)
 $hint.Size = New-Object System.Drawing.Size(460, 40)
-$hint.Text = "API Key chỉ lưu trên máy bạn (AppData\\VeriChainIDS\\config.json)."
+$hint.Text = "API Key chỉ lưu trên máy bạn (AppData\\TrustIDS\\config.json)."
 $hint.ForeColor = [System.Drawing.Color]::Gray
 $hint.Font = New-Object System.Drawing.Font(8)
 $form.Controls.Add($hint)
@@ -236,18 +236,18 @@ def _agent_main_loop() -> None:
             ag.start()
     except Exception:
         logger.exception("Agent thread crashed")
-        _notify("VeriChainIDS Agent", "Lỗi agent — xem agent.log")
+        _notify("TrustIDS Agent", "Lỗi agent — xem agent.log")
 
 
 def _start_agent(api_key: str, server_url: str) -> bool:
     global _agent, _tray_icon
     try:
-        from agent_core import VeriChainIDSAgentV3
+        from agent_core import TrustIDSAgentV3
 
         with _agent_lock:
             if _agent is not None:
                 return True
-            _agent = VeriChainIDSAgentV3(
+            _agent = TrustIDSAgentV3(
                 api_key=api_key,
                 server_url=server_url,
                 interval=5,
@@ -258,7 +258,7 @@ def _start_agent(api_key: str, server_url: str) -> bool:
             # Set notification callback để agent có thể thông báo lỗi
             _agent.set_notification_callback(_notify)
         
-        t = threading.Thread(target=_agent_main_loop, daemon=True, name="VeriChainIDSAgent")
+        t = threading.Thread(target=_agent_main_loop, daemon=True, name="TrustIDSAgent")
         t.start()
         logger.info("Agent thread started. Log: %s", LOG_DIR / "agent.log")
         return True
@@ -271,7 +271,7 @@ def _on_view_status(icon, _item) -> None:
     with _agent_lock:
         ag = _agent
     if ag is None:
-        _notify("VeriChainIDS Agent", "Agent chưa sẵn sàng.")
+        _notify("TrustIDS Agent", "Agent chưa sẵn sàng.")
         return
     s = ag.get_stats()
     up = int(s.get("uptime_seconds") or 0)
@@ -295,7 +295,7 @@ def _on_open_logs(icon, _item) -> None:
             webbrowser.open(LOG_DIR.as_uri())
     except Exception as e:
         logger.error("Mở thư mục log: %s", e)
-        _notify("VeriChainIDS Agent", str(e))
+        _notify("TrustIDS Agent", str(e))
 
 
 def _on_change_key(icon, _item) -> None:
@@ -303,7 +303,7 @@ def _on_change_key(icon, _item) -> None:
     cfg = _load_config() or {}
     url = (cfg.get("server_url") or "http://localhost:5000").strip().rstrip("/")
     old_key = (cfg.get("api_key") or "").strip()
-    data = _ask_connection_dialog(default_url=url, default_key=old_key, title="VeriChainIDS — Đổi API Key")
+    data = _ask_connection_dialog(default_url=url, default_key=old_key, title="TrustIDS — Đổi API Key")
     if not data:
         return
     new_key = data["api_key"]
@@ -320,14 +320,14 @@ def _on_change_key(icon, _item) -> None:
             ag.apply_api_key(new_key)
         except Exception:
             logger.exception("apply_api_key failed")
-            _notify("VeriChainIDS Agent", "Đổi key lỗi — xem agent.log")
+            _notify("TrustIDS Agent", "Đổi key lỗi — xem agent.log")
             return
-    _notify("VeriChainIDS Agent", "Đã cập nhật API Key.")
+    _notify("TrustIDS Agent", "Đã cập nhật API Key.")
 
 
 def _on_about(icon, _item) -> None:
     _notify(
-        "VeriChainIDS Agent",
+        "TrustIDS Agent",
         "Phiên bản 3.0 — giám sát & gửi log về backend. Chạy nền qua icon khay hệ thống.",
     )
 
@@ -354,7 +354,7 @@ def _build_menu():
     from pystray import Menu, MenuItem
 
     return Menu(
-        MenuItem("VeriChainIDS Agent", lambda *_: None, enabled=False),
+        MenuItem("TrustIDS Agent", lambda *_: None, enabled=False),
         Menu.SEPARATOR,
         MenuItem("Xem trạng thái", _on_view_status),
         MenuItem("Mở thư mục Logs", _on_open_logs),
@@ -370,9 +370,9 @@ def _run_tray() -> None:
     from pystray import Icon
 
     _tray_icon = Icon(
-        "VeriChainIDSAgent",
+        "TrustIDSAgent",
         _tray_image(),
-        "VeriChainIDS Agent",
+        "TrustIDS Agent",
         menu=_build_menu(),
     )
     _tray_icon.run()
@@ -380,7 +380,7 @@ def _run_tray() -> None:
 
 def main() -> None:
     if not _IS_FROZEN:
-        logger.info("VeriChainIDS Agent v3.0 (dev — có console)")
+        logger.info("TrustIDS Agent v3.0 (dev — có console)")
 
     api_key: Optional[str] = None
     server_url = "http://localhost:5000"

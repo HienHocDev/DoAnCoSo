@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -49,13 +49,13 @@ public class DownloadController : ControllerBase
                 "Mở CMD hoặc PowerShell (Admin)",
                 "cd Agent/Agent_build_exe",
                 "build.bat",
-                "File ZIP sẽ được tạo tại dist/VeriChainIDSAgent.zip"
+                "File ZIP sẽ được tạo tại dist/TrustIDSAgent.zip"
             }
         });
     }
 
     /// <summary>
-    /// Download VeriChainIDS Agent (.zip hoặc .exe)
+    /// Download TrustIDS Agent (.zip hoặc .exe)
     /// </summary>
     [HttpGet("agent")]
     [AllowAnonymous]
@@ -75,7 +75,7 @@ public class DownloadController : ControllerBase
             }
 
             var fileBytes = System.IO.File.ReadAllBytes(agentPath);
-            var fileName = isZip ? "VeriChainIDSAgent.zip" : "VeriChainIDSAgent.exe";
+            var fileName = isZip ? "TrustIDSAgent.zip" : "TrustIDSAgent.exe";
             var contentType = isZip ? "application/zip" : "application/vnd.microsoft.portable-executable";
             _logger.LogInformation("[DOWNLOAD] Agent downloaded: {FileName} ({Size} bytes)", fileName, fileBytes.Length);
             return File(fileBytes, contentType, fileName);
@@ -98,8 +98,8 @@ public class DownloadController : ControllerBase
         // Agent cùng cấp với Backend: Backend/.. = root -> Agent
         var rootDir = Path.GetFullPath(Path.Combine(apiPath, "..", ".."));
         var distDir = Path.Combine(rootDir, "Agent", "Agent_build_exe", "dist");
-        var exePath = Path.Combine(distDir, "VeriChainIDSAgent.exe");
-        var zipPath = Path.Combine(distDir, "VeriChainIDSAgent.zip");
+        var exePath = Path.Combine(distDir, "TrustIDSAgent.exe");
+        var zipPath = Path.Combine(distDir, "TrustIDSAgent.zip");
         return Ok(new
         {
             contentRoot = apiPath,
@@ -118,8 +118,8 @@ public class DownloadController : ControllerBase
         var rootDir = Path.GetFullPath(Path.Combine(apiPath, "..", ".."));
         var distDir = Path.Combine(rootDir, "Agent", "Agent_build_exe", "dist");
 
-        var zipPath = Path.Combine(distDir, "VeriChainIDSAgent.zip");
-        var exePath = Path.Combine(distDir, "VeriChainIDSAgent.exe");
+        var zipPath = Path.Combine(distDir, "TrustIDSAgent.zip");
+        var exePath = Path.Combine(distDir, "TrustIDSAgent.exe");
 
         if (System.IO.File.Exists(zipPath))
             return (zipPath, true);

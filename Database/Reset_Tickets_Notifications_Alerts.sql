@@ -3,7 +3,7 @@
 -- Chạy script này để xóa sạch dữ liệu các bảng liên quan
 -- ============================================================================
 
-USE [VeriChainIDS];
+USE [TrustIDS];
 GO
 
 SET NOCOUNT ON;

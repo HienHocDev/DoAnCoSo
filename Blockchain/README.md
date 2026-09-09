@@ -1,6 +1,6 @@
-# VeriChainIDS Cardano Submitter
+# TrustIDS Cardano Submitter
 
-This service turns VeriChainIDS evidence hashes into real Cardano transaction metadata.
+This service turns TrustIDS evidence hashes into real Cardano transaction metadata.
 
 Backend flow:
 
@@ -16,7 +16,7 @@ Dashboard -> shows Cardanoscan proof
 Use Python 3.11+.
 
 ```powershell
-cd G:\hackathon\VeriChainIDS
+cd G:\hackathon\TrustIDS
 python -m venv Blockchain\.venv
 Blockchain\.venv\Scripts\python.exe -m pip install -r Blockchain\requirements.txt
 ```
@@ -56,7 +56,7 @@ Copy the `addr_test...` address and request **Preview** tADA from the Cardano fa
 If `Blockchain\.env` is missing, the submitter will reuse the backend Cardano config from:
 
 ```text
-Backend/VeriChainIDS.API/appsettings.json
+Backend/TrustIDS.API/appsettings.json
 ```
 
 So for the current hackathon setup, you only need wallet files in `Blockchain/wallet`.

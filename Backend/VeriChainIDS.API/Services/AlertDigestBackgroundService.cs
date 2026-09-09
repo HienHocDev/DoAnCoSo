@@ -1,10 +1,10 @@
-using VeriChainIDS.API.Data;
+using TrustIDS.API.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace VeriChainIDS.API.Services;
+namespace TrustIDS.API.Services;
 
 public class AlertDigestBackgroundService : BackgroundService
 {

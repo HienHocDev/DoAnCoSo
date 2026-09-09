@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using VeriChainIDS.API.Models;
+using TrustIDS.API.Models;
 
-namespace VeriChainIDS.API.Data;
+namespace TrustIDS.API.Data;
 
-public class VeriChainIDSDbContext : DbContext
+public class TrustIDSDbContext : DbContext
 {
-    public VeriChainIDSDbContext(DbContextOptions<VeriChainIDSDbContext> options)
+    public TrustIDSDbContext(DbContextOptions<TrustIDSDbContext> options)
         : base(options) { }
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
@@ -55,11 +55,11 @@ public class VeriChainIDSDbContext : DbContext
             e.HasMany(u => u.AcknowledgedAlerts)
                 .WithOne(a => a.AcknowledgedByUser)
                 .HasForeignKey("AcknowledgedBy")
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasMany(u => u.ResolvedAlerts)
                 .WithOne(a => a.ResolvedByUser)
                 .HasForeignKey("ResolvedBy")
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Tickets
             e.HasMany(u => u.AssignedTickets)
@@ -115,7 +115,7 @@ public class VeriChainIDSDbContext : DbContext
             e.HasOne(a => a.Tenant)
                 .WithMany(t => t.ApiKeys)
                 .HasForeignKey(a => a.TenantId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(a => a.Server)
                 .WithMany(s => s.ApiKeys)
                 .HasForeignKey(a => a.ServerId)
@@ -132,7 +132,7 @@ public class VeriChainIDSDbContext : DbContext
             e.HasOne(t => t.Tenant)
                 .WithMany()
                 .HasForeignKey(t => t.TenantId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(t => t.Server)
                 .WithMany(s => s.TrafficLogs)
                 .HasForeignKey(t => t.ServerId)
@@ -149,7 +149,7 @@ public class VeriChainIDSDbContext : DbContext
             e.HasOne(a => a.Tenant)
                 .WithMany(t => t.Alerts)
                 .HasForeignKey(a => a.TenantId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(a => a.Server)
                 .WithMany(s => s.Alerts)
                 .HasForeignKey(a => a.ServerId)
@@ -168,7 +168,7 @@ public class VeriChainIDSDbContext : DbContext
             e.HasOne(t => t.Tenant)
                 .WithMany(ten => ten.Tickets)
                 .HasForeignKey(t => t.TenantId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(t => t.Alert)
                 .WithMany(a => a.Tickets)
                 .HasForeignKey(t => t.AlertId)
@@ -185,7 +185,7 @@ public class VeriChainIDSDbContext : DbContext
             e.HasOne(tc => tc.Ticket)
                 .WithMany(t => t.Comments)
                 .HasForeignKey(tc => tc.TicketId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(tc => tc.User)
                 .WithMany(u => u.TicketComments)
                 .HasForeignKey(tc => tc.UserId)
@@ -223,13 +223,13 @@ public class VeriChainIDSDbContext : DbContext
         modelBuilder.Entity<EvidenceSnapshot>(e =>
         {
             e.Property(s => s.CreatedAt).HasDefaultValueSql("GETUTCDATE()");
-            e.Property(s => s.SchemaVersion).HasDefaultValue("verichainids.evidence.v1");
+            e.Property(s => s.SchemaVersion).HasDefaultValue("TrustIDS.evidence.v1");
             e.HasIndex(s => new { s.TenantId, s.RecordType, s.EntityId }).HasDatabaseName("IX_EvidenceSnapshots_Tenant_Record_Entity");
             e.HasIndex(s => s.BlockchainRecordId).HasDatabaseName("IX_EvidenceSnapshots_BlockchainRecordId");
             e.HasOne(s => s.Tenant)
                 .WithMany(t => t.EvidenceSnapshots)
                 .HasForeignKey(s => s.TenantId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(s => s.BlockchainRecord)
                 .WithMany(r => r.EvidenceSnapshots)
                 .HasForeignKey(s => s.BlockchainRecordId)
@@ -244,7 +244,7 @@ public class VeriChainIDSDbContext : DbContext
             e.HasOne(n => n.Tenant)
                 .WithMany(t => t.Notifications)
                 .HasForeignKey(n => n.TenantId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(n => n.User)
                 .WithMany(u => u.Notifications)
                 .HasForeignKey(n => n.UserId)
@@ -299,7 +299,7 @@ public class VeriChainIDSDbContext : DbContext
             e.HasOne(q => q.Tenant)
                 .WithMany(t => t.AlertDigestQueue)
                 .HasForeignKey(q => q.TenantId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(q => q.User)
                 .WithMany(u => u.AlertDigestQueue)
                 .HasForeignKey(q => q.UserId)
@@ -316,8 +316,8 @@ public class VeriChainIDSDbContext : DbContext
             entity.HasData(new User
             {
                 Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
-                Email = "admin@verichainids.vn",
-                PasswordHash = "$2a$11$z3v29KYcBDsFzYtJmXW2f.rZsgTbmZy/uNYTfLYcozlMBQE16POc2", // VeriChainIDS@2026 (BCrypt-Verify 已校验)
+                Email = "admin@TrustIDS.vn",
+                PasswordHash = "$2a$11$LcGAHlLXKG49CRDmTouj4.aOc5Jxb1nJYVp.3lTYDum1GgVsLxBBm", // TrustIDS@2026 (BCrypt-Verify 已校验)
                 FullName = "Super Administrator",
                 Role = "SuperAdmin",
                 IsActive = true,

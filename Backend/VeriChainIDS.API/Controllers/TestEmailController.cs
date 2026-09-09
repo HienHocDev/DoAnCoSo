@@ -1,7 +1,7 @@
-using VeriChainIDS.API.Services;
+using TrustIDS.API.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/test-email")]

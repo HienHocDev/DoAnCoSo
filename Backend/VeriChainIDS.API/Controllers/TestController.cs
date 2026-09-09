@@ -1,12 +1,12 @@
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
-using VeriChainIDS.API.Services;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
+using TrustIDS.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -61,7 +61,7 @@ public class TestController : ControllerBase
     {
         try
         {
-            var db = HttpContext.RequestServices.GetRequiredService<VeriChainIDSDbContext>();
+            var db = HttpContext.RequestServices.GetRequiredService<TrustIDSDbContext>();
 
             // Auto-discover TenantId from ServerId if not provided
             Guid tenantId;

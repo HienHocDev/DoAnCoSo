@@ -1,23 +1,23 @@
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/pricing-plans")]
 [Authorize]
 public class PricingPlansController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly ILogger<PricingPlansController> _logger;
 
-    public PricingPlansController(VeriChainIDSDbContext db, ILogger<PricingPlansController> logger)
+    public PricingPlansController(TrustIDSDbContext db, ILogger<PricingPlansController> logger)
     {
         _db = db;
         _logger = logger;

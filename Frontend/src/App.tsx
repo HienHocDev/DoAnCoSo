@@ -699,7 +699,7 @@ export default function App() {
         const downloadUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = downloadUrl;
-        a.download = `VeriChainIDS_Report_${new Date().toISOString().split('T')[0]}.xlsx`;
+        a.download = `TrustIDS_Report_${new Date().toISOString().split('T')[0]}.xlsx`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -946,7 +946,7 @@ export default function App() {
   }
 
   return (
-    <div className={cn("min-h-screen transition-colors duration-300", theme === 'dark' ? "bg-[#020617] text-slate-200" : "bg-slate-50 text-slate-800", "font-sans selection:bg-blue-500/30")}>
+    <div className={cn("min-h-screen transition-colors duration-300 bg-transparent text-slate-200 font-sans selection:bg-[var(--color-brand-cyan)]/30")}>
       <Modals
         theme={theme}
         t={t}
@@ -1001,7 +1001,7 @@ export default function App() {
           t={t}
         />
 
-        <main className="flex-1 min-w-0 overflow-y-auto transition-all duration-300">
+        <main className="flex-1 min-w-0 overflow-y-auto transition-all duration-300 flex flex-col h-full scroll-smooth">
           <Header
             theme={theme}
             setTheme={setTheme}
@@ -1022,7 +1022,7 @@ export default function App() {
             t={t}
           />
 
-          <div className="p-4 lg:p-8 max-w-7xl mx-auto">
+          <div className="p-4 lg:p-8 lg:pt-6 max-w-7xl mx-auto w-full">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}

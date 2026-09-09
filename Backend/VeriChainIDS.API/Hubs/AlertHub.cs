@@ -1,6 +1,6 @@
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Models.DTOs;
 
-namespace VeriChainIDS.API.Hubs;
+namespace TrustIDS.API.Hubs;
 
 public interface IAlertHub
 {

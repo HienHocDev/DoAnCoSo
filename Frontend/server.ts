@@ -42,8 +42,8 @@ async function startServer() {
   ];
 
   let apiGuide = {
-    title: 'VeriChainIDS API Documentation',
-    description: 'Integrate VeriChainIDS security features into your own applications using our RESTful API.',
+    title: 'TrustIDS API Documentation',
+    description: 'Integrate TrustIDS security features into your own applications using our RESTful API.',
     sections: [
       {
         id: 'auth',

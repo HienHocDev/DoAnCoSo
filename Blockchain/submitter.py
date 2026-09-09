@@ -1,5 +1,5 @@
 """
-VeriChainIDS Cardano submitter.
+TrustIDS Cardano submitter.
 
 This service receives evidence metadata from the ASP.NET backend, signs a
 self-transfer transaction, attaches metadata label 674, submits it through
@@ -37,7 +37,7 @@ load_dotenv(ROOT_DIR / "Blockchain" / ".env")
 
 
 def load_backend_cardano_config() -> dict[str, Any]:
-    appsettings_path = ROOT_DIR / "Backend" / "VeriChainIDS.API" / "appsettings.json"
+    appsettings_path = ROOT_DIR / "Backend" / "TrustIDS.API" / "appsettings.json"
     if not appsettings_path.exists():
         return {}
     try:
@@ -66,7 +66,7 @@ class SubmitResponse(BaseModel):
     explorerUrl: str
 
 
-app = FastAPI(title="VeriChainIDS Cardano Submitter", version="1.0.0")
+app = FastAPI(title="TrustIDS Cardano Submitter", version="1.0.0")
 
 
 def env(name: str, default: str = "") -> str:

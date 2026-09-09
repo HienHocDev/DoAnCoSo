@@ -1,25 +1,25 @@
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
-using VeriChainIDS.API.Services;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
+using TrustIDS.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly IJwtService _jwtService;
     private readonly IEmailService _emailService;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
-        VeriChainIDSDbContext db,
+        TrustIDSDbContext db,
         IJwtService jwtService,
         IEmailService emailService,
         ILogger<AuthController> logger)
@@ -248,7 +248,7 @@ public class AuthController : ControllerBase
 
         var secretBytes = OtpNet.KeyGeneration.GenerateRandomKey(20);
         var secret = OtpNet.Base32Encoding.ToString(secretBytes);
-        var issuer = "VeriChainIDS";
+        var issuer = "TrustIDS";
         var account = user.Email;
         var otpUri = $"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(account)}?secret={secret}&issuer={Uri.EscapeDataString(issuer)}&digits=6&period=30";
 

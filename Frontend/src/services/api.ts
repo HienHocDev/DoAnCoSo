@@ -1,5 +1,5 @@
 /**
- * VeriChainIDS API Client - Enhanced v2
+ * TrustIDS API Client - Enhanced v2
  * Kết nối tất cả API calls đến ASP.NET Backend
  * 
  * Tính năng:
@@ -1740,7 +1740,7 @@ export function createSignalRConnection(callbacks: SignalRCallbacks): { connect:
             connection?.stop().catch(() => {});
             return;
           }
-          console.log('[SignalR] Connected to VeriChainIDS Hub');
+          console.log('[SignalR] Connected to TrustIDS Hub');
           const user = getStoredUser();
           if (user?.tenantId) {
             connection?.invoke('JoinTenantGroup', user.tenantId).catch(console.error);

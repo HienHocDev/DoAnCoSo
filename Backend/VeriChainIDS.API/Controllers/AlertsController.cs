@@ -1,23 +1,23 @@
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Extensions;
-using VeriChainIDS.API.Hubs;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
-using VeriChainIDS.API.Services;
+using TrustIDS.API.Data;
+using TrustIDS.API.Extensions;
+using TrustIDS.API.Hubs;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
+using TrustIDS.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/alerts")]
 public class AlertsController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly IHubContext<AlertHub, IAlertHub> _alertHub;
     private readonly IEmailService _emailService;
     private readonly ITelegramService _telegramService;
@@ -26,7 +26,7 @@ public class AlertsController : ControllerBase
     private readonly IConfiguration _configuration = null!;
 
     public AlertsController(
-        VeriChainIDSDbContext db,
+        TrustIDSDbContext db,
         IHubContext<AlertHub, IAlertHub> alertHub,
         IEmailService emailService,
         ITelegramService telegramService,

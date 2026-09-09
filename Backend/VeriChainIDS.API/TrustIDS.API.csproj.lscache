@@ -13,18 +13,18 @@ primary
 lastDtbSucceeded
 
 [properties]
-AssemblyName=VeriChainIDS.API
+AssemblyName=TrustIDS.API
 CommandLineArgsForDesignTimeEvaluation=-langversion:12.0 -define:TRACE
 CompilerGeneratedFilesOutputPath=
 MaxSupportedLangVersion=12.0
 ProjectAssetsFile=<PATH>obj/project.assets.json
-RootNamespace=VeriChainIDS.API
+RootNamespace=TrustIDS.API
 RunAnalyzers=
 RunAnalyzersDuringLiveAnalysis=
-SolutionPath=<PATH>../../VeriChainIDS.sln
+SolutionPath=<PATH>../../TrustIDS.sln
 TargetFrameworkIdentifier=.NETCoreApp
-TargetPath=<PATH>bin/Debug/net8.0/VeriChainIDS.API.dll
-TargetRefPath=<PATH>obj/Debug/net8.0/ref/VeriChainIDS.API.dll
+TargetPath=<PATH>bin/Debug/net8.0/TrustIDS.API.dll
+TargetRefPath=<PATH>obj/Debug/net8.0/ref/TrustIDS.API.dll
 TemporaryDependencyNodeTargetIdentifier=net8.0
 
 [commandLineArguments]
@@ -43,8 +43,8 @@ TemporaryDependencyNodeTargetIdentifier=net8.0
 /debug:portable
 /filealign:512
 /optimize-
-/out:obj\Debug\net8.0\VeriChainIDS.API.dll
-/refout:obj\Debug\net8.0\refint\VeriChainIDS.API.dll
+/out:obj\Debug\net8.0\TrustIDS.API.dll
+/refout:obj\Debug\net8.0\refint\TrustIDS.API.dll
 /target:exe
 /warnaserror-
 /utf8output
@@ -74,7 +74,7 @@ Controllers/
  TicketsController.cs
  UsersController.cs
  WhitelistsController.cs
-Data/VeriChainIDSDbContext.cs
+Data/TrustIDSDbContext.cs
 Extensions/HttpContextExtensions.cs
 Hubs/
  AgentHub.cs
@@ -93,15 +93,15 @@ Migrations/
  20260408201807_AddIsActiveToWhitelist.Designer.cs
  20260413083153_AddEncryptedKeyToApiKeys.cs
  20260413083153_AddEncryptedKeyToApiKeys.Designer.cs
- VeriChainIDSDbContextModelSnapshot.cs
+ TrustIDSDbContextModelSnapshot.cs
 Models/
  DTOs.cs
  Entities.cs
  Enums.cs
 obj/Debug/net8.0/
  .NETCoreApp,Version=v8.0.AssemblyAttributes.cs
- VeriChainIDS.API.AssemblyInfo.cs
- VeriChainIDS.API.GlobalUsings.g.cs
+ TrustIDS.API.AssemblyInfo.cs
+ TrustIDS.API.GlobalUsings.g.cs
 Program.cs
 Services/
  AgentHealthBackgroundService.cs
@@ -487,4 +487,4 @@ Services/
 
 [analyzerConfigFiles]
 <DOTNET>/sdk/10.0.107/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_8_default.globalconfig
-obj/Debug/net8.0/VeriChainIDS.API.GeneratedMSBuildEditorConfig.editorconfig
+obj/Debug/net8.0/TrustIDS.API.GeneratedMSBuildEditorConfig.editorconfig

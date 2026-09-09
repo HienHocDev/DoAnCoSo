@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace VeriChainIDS.API.Models;
+namespace TrustIDS.API.Models;
 
 public class Tenant
 {
@@ -528,7 +528,7 @@ public class EvidenceSnapshot
     public string EntityId { get; set; } = string.Empty;
 
     [Required, MaxLength(80)]
-    public string SchemaVersion { get; set; } = "verichainids.evidence.v1";
+    public string SchemaVersion { get; set; } = "TrustIDS.evidence.v1";
 
     [Required, MaxLength(64)]
     public string SnapshotHash { get; set; } = string.Empty;

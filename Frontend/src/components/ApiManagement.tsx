@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Plus, Trash2, Key, Copy, Eye, EyeOff, RefreshCw, ExternalLink, Shield, Clock, Server, AlertCircle, CheckCircle, Terminal, BookOpen } from 'lucide-react';
+import { Save, Plus, Trash2, Key, Copy, Eye, EyeOff, RefreshCw, Shield, Clock, Server, CheckCircle, Terminal, BookOpen } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
 import { Theme } from '../types';
 import { ServersApi } from '../services/api';
@@ -12,6 +13,9 @@ interface ApiManagementProps {
   setGuide: (guide: any) => void;
 }
 
+const containerVariants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } };
+const itemVariants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
+
 export const ApiManagement = ({ theme, t, guide, setGuide }: ApiManagementProps) => {
   const [activeSection, setActiveSection] = useState<'overview' | 'servers' | 'docs' | 'guide'>('overview');
   const [servers, setServers] = useState<any[]>([]);
@@ -21,27 +25,19 @@ export const ApiManagement = ({ theme, t, guide, setGuide }: ApiManagementProps)
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchServers();
-  }, []);
+  useEffect(() => { fetchServers(); }, []);
 
   const fetchServers = async () => {
     setLoading(true);
     const res = await ServersApi.getAll(1, 50);
-    if (res.success && res.data) {
-      setServers(res.data.items);
-    }
+    if (res.success && res.data) setServers(res.data.items);
     setLoading(false);
   };
 
   const toggleKeyVisibility = (serverId: string) => {
     setVisibleKeys(prev => {
       const newSet = new Set(prev);
-      if (newSet.has(serverId)) {
-        newSet.delete(serverId);
-      } else {
-        newSet.add(serverId);
-      }
+      if (newSet.has(serverId)) newSet.delete(serverId); else newSet.add(serverId);
       return newSet;
     });
   };
@@ -64,230 +60,142 @@ export const ApiManagement = ({ theme, t, guide, setGuide }: ApiManagementProps)
 
   const handleRevealKey = async (serverId: string) => {
     if (revealedKeys[serverId]) {
-      setRevealedKeys(prev => {
-        const newKeys = { ...prev };
-        delete newKeys[serverId];
-        return newKeys;
-      });
+      setRevealedKeys(prev => { const newKeys = { ...prev }; delete newKeys[serverId]; return newKeys; });
       return;
     }
     const res = await ServersApi.revealKey(serverId);
     if (res.success) {
-      // KEY_CHUA_MA_HOA = key cũ chưa mã hóa, không thể khôi phục
-      if (res.message === 'KEY_CHUA_MA_HOA') {
-        alert('API Key này chưa được mã hóa. Vui lòng nhấn nút Regenerate (mũi tên xoay) để tạo key mới.');
-        return;
-      }
-      if (res.data?.plainApiKey) {
-        setRevealedKeys(prev => ({ ...prev, [serverId]: res.data!.plainApiKey }));
-      }
+      if (res.message === 'KEY_CHUA_MA_HOA') return alert('API Key này chưa được mã hóa. Vui lòng nhấn nút Regenerate (mũi tên xoay) để tạo key mới.');
+      if (res.data?.plainApiKey) setRevealedKeys(prev => ({ ...prev, [serverId]: res.data!.plainApiKey }));
     }
   };
 
   const handleSaveGuide = async () => {
-    // Save guide locally for now
     localStorage.setItem('cm_api_guide', JSON.stringify(guide));
     alert('Đã lưu hướng dẫn API!');
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6 relative">
+      <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-[100px] pointer-events-none -z-10" />
+
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <div className="space-y-1">
-          <h2 className={cn("text-2xl font-black tracking-tight", theme === 'dark' ? "text-white" : "text-slate-900")}>
-            Quản lý API
+      <motion.div variants={itemVariants} className="flex justify-between items-center">
+        <div>
+          <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 drop-shadow-[0_0_15px_rgba(96,165,250,0.3)] tracking-wide flex items-center gap-3">
+            <Terminal size={32} className="text-blue-400" /> Quản Lý API
           </h2>
-          <p className="text-slate-400">Quản lý API Keys, xem tài liệu và hướng dẫn tích hợp</p>
+          <p className="text-slate-400 text-sm mt-1 font-medium tracking-wide">
+            Quản lý API Keys, xem tài liệu và hướng dẫn tích hợp
+          </p>
         </div>
-      </div>
+      </motion.div>
 
       {/* Tab Navigation */}
-      <div className={cn(
-        "flex gap-1 p-1 rounded-xl",
-        theme === 'dark' ? "bg-slate-900/50" : "bg-white border border-slate-200"
-      )}>
+      <motion.div variants={itemVariants} className="flex gap-2 p-1.5 rounded-2xl bg-black/40 border border-white/5 w-fit backdrop-blur-md">
         {[
           { id: 'overview', label: 'Tổng quan', icon: Key },
           { id: 'servers', label: 'API Keys', icon: Server },
           { id: 'docs', label: 'Tài liệu API', icon: BookOpen },
           { id: 'guide', label: 'Hướng dẫn', icon: Terminal },
         ].map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveSection(tab.id as any)}
-            className={cn(
-              "flex items-center gap-2 px-4 py-2.5 rounded-lg font-bold text-sm transition-all",
-              activeSection === tab.id
-                ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
-                : theme === 'dark'
-                  ? "text-slate-400 hover:text-white hover:bg-slate-800"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            )}
-          >
-            <tab.icon size={16} />
-            {tab.label}
+          <button key={tab.id} onClick={() => setActiveSection(tab.id as any)}
+            className={cn("flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all relative",
+              activeSection === tab.id ? "bg-blue-600/20 text-blue-400 border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.2)]" : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"
+            )}>
+            <tab.icon size={16} /> {tab.label}
           </button>
         ))}
-      </div>
+      </motion.div>
 
       {/* Content */}
-      {activeSection === 'overview' && (
-        <OverviewSection theme={theme} />
-      )}
-
-      {activeSection === 'servers' && (
-        <ServersApiKeysSection
-          theme={theme}
-          servers={servers}
-          loading={loading}
-          visibleKeys={visibleKeys}
-          revealedKeys={revealedKeys}
-          copiedKey={copiedKey}
-          refreshingId={refreshingId}
-          onRefresh={fetchServers}
-          onToggleVisibility={toggleKeyVisibility}
-          onCopy={copyToClipboard}
-          onRegenerate={handleRegenerateKey}
-          onReveal={handleRevealKey}
-        />
-      )}
-
-      {activeSection === 'docs' && (
-        <ApiDocsSection theme={theme} />
-      )}
-
-      {activeSection === 'guide' && (
-        <GuideSection
-          theme={theme}
-          guide={guide}
-          setGuide={setGuide}
-          onSave={handleSaveGuide}
-        />
-      )}
-    </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={activeSection} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+          {activeSection === 'overview' && <OverviewSection />}
+          {activeSection === 'servers' && (
+            <ServersApiKeysSection servers={servers} loading={loading} visibleKeys={visibleKeys} revealedKeys={revealedKeys} copiedKey={copiedKey} refreshingId={refreshingId} onRefresh={fetchServers} onToggleVisibility={toggleKeyVisibility} onCopy={copyToClipboard} onRegenerate={handleRegenerateKey} onReveal={handleRevealKey} />
+          )}
+          {activeSection === 'docs' && <ApiDocsSection />}
+          {activeSection === 'guide' && <GuideSection guide={guide} setGuide={setGuide} onSave={handleSaveGuide} />}
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>
   );
 };
 
 // Overview Section
-const OverviewSection = ({ theme }: { theme: Theme }) => (
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    {/* Authentication */}
-    <div className={cn(
-      "p-6 rounded-2xl border",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <div className="flex items-center gap-3 mb-4">
-        <div className={cn(
-          "p-3 rounded-xl",
-          theme === 'dark' ? "bg-blue-600/20" : "bg-blue-100"
-        )}>
-          <Shield size={24} className="text-blue-500" />
+const OverviewSection = () => (
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="glass-panel p-6 rounded-3xl border border-white/5 relative overflow-hidden group">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-[50px] -z-10 group-hover:bg-blue-500/20 transition-colors" />
+      <div className="flex items-center gap-4 mb-6">
+        <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
+          <Shield size={24} className="text-blue-400 drop-shadow-[0_0_8px_currentColor]" />
         </div>
         <div>
-          <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>Authentication</h3>
-          <p className="text-xs text-slate-400">Bearer Token JWT</p>
+          <h3 className="font-black text-white text-lg">Authentication</h3>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Bearer Token JWT</p>
         </div>
       </div>
-      <div className="space-y-2 text-sm">
-        <code className={cn(
-          "block p-3 rounded-lg text-xs font-mono",
-          theme === 'dark' ? "bg-slate-950 text-slate-300" : "bg-slate-50 text-slate-700"
-        )}>
-          Authorization: Bearer {'{token}'}
-        </code>
+      <code className="block p-4 rounded-2xl bg-black/40 border border-white/10 text-sm font-mono text-slate-300 overflow-x-auto shadow-inner">
+        <span className="text-blue-400">Authorization:</span> Bearer {'{token}'}
+      </code>
+    </div>
+
+    <div className="glass-panel p-6 rounded-3xl border border-white/5 relative overflow-hidden group">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-[50px] -z-10 group-hover:bg-amber-500/20 transition-colors" />
+      <div className="flex items-center gap-4 mb-6">
+        <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+          <Clock size={24} className="text-amber-400 drop-shadow-[0_0_8px_currentColor]" />
+        </div>
+        <div>
+          <h3 className="font-black text-white text-lg">Rate Limits</h3>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Giới hạn request</p>
+        </div>
+      </div>
+      <div className="space-y-3 bg-black/40 p-4 rounded-2xl border border-white/10 shadow-inner">
+        <div className="flex justify-between items-center"><span className="text-xs font-bold text-slate-400">Ingest Logs</span><span className="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">5,000 req/min</span></div>
+        <div className="flex justify-between items-center"><span className="text-xs font-bold text-slate-400">Block IP</span><span className="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">10 req/min</span></div>
+        <div className="flex justify-between items-center"><span className="text-xs font-bold text-slate-400">API Reads</span><span className="text-xs font-mono font-bold text-green-400 bg-green-500/10 px-2 py-0.5 rounded border border-green-500/20">1,000 req/min</span></div>
       </div>
     </div>
 
-    {/* Rate Limits */}
-    <div className={cn(
-      "p-6 rounded-2xl border",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <div className="flex items-center gap-3 mb-4">
-        <div className={cn(
-          "p-3 rounded-xl",
-          theme === 'dark' ? "bg-amber-600/20" : "bg-amber-100"
-        )}>
-          <Clock size={24} className="text-amber-500" />
+    <div className="glass-panel p-6 rounded-3xl border border-white/5 relative overflow-hidden group">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/10 rounded-full blur-[50px] -z-10 group-hover:bg-green-500/20 transition-colors" />
+      <div className="flex items-center gap-4 mb-6">
+        <div className="w-12 h-12 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center shrink-0">
+          <CheckCircle size={24} className="text-green-400 drop-shadow-[0_0_8px_currentColor]" />
         </div>
         <div>
-          <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>Rate Limits</h3>
-          <p className="text-xs text-slate-400">Giới hạn request</p>
+          <h3 className="font-black text-white text-lg">Base URL</h3>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Development Environment</p>
         </div>
       </div>
-      <div className="space-y-2 text-sm">
-        <div className="flex justify-between">
-          <span className="text-slate-400">Ingest Logs</span>
-          <span className="font-bold text-blue-400">5,000 req/phút</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-slate-400">Block IP</span>
-          <span className="font-bold text-amber-400">10 req/phút</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-slate-400">API Reads</span>
-          <span className="font-bold text-green-400">1,000 req/phút</span>
-        </div>
-      </div>
-    </div>
-
-    {/* Quick Stats */}
-    <div className={cn(
-      "p-6 rounded-2xl border",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <div className="flex items-center gap-3 mb-4">
-        <div className={cn(
-          "p-3 rounded-xl",
-          theme === 'dark' ? "bg-green-600/20" : "bg-green-100"
-        )}>
-          <CheckCircle size={24} className="text-green-500" />
-        </div>
-        <div>
-          <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>Base URL</h3>
-          <p className="text-xs text-slate-400">Development</p>
-        </div>
-      </div>
-      <code className={cn(
-        "block p-3 rounded-lg text-xs font-mono",
-        theme === 'dark' ? "bg-slate-950 text-slate-300" : "bg-slate-50 text-slate-700"
-      )}>
+      <code className="block p-4 rounded-2xl bg-black/40 border border-white/10 text-sm font-mono text-emerald-400 overflow-x-auto shadow-inner">
         http://localhost:5000/api
       </code>
     </div>
 
-    {/* Endpoints Overview */}
-    <div className={cn(
-      "p-6 rounded-2xl border md:col-span-2",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <h3 className={cn("font-bold mb-4", theme === 'dark' ? "text-white" : "text-slate-900")}>
-        Quick Reference
+    <div className="glass-panel p-8 rounded-3xl border border-white/5 md:col-span-3 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-[100px] -z-10" />
+      <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+        <BookOpen size={14} className="text-purple-400" /> Quick Reference Endpoints
       </h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { method: 'POST', path: '/logs/ingest', desc: 'Gửi logs' },
-          { method: 'POST', path: '/alerts/trigger', desc: 'Trigger alert' },
-          { method: 'POST', path: '/defense/block-ip', desc: 'Block IP' },
-          { method: 'GET', path: '/defense/firewall-rules', desc: 'Lấy rules' },
+          { method: 'POST', path: '/logs/ingest', desc: 'Gửi logs traffic', color: 'green' },
+          { method: 'POST', path: '/alerts/trigger', desc: 'Trigger AI Alert', color: 'amber' },
+          { method: 'POST', path: '/defense/block-ip', desc: 'Block IP (Tự động/Thủ công)', color: 'rose' },
+          { method: 'GET', path: '/defense/firewall-rules', desc: 'Lấy rules 방화벽', color: 'blue' },
         ].map((ep, i) => (
-          <div key={i} className={cn(
-            "p-3 rounded-xl",
-            theme === 'dark' ? "bg-slate-950/50" : "bg-slate-50"
-          )}>
-            <div className="flex items-center gap-2 mb-1">
-              <span className={cn(
-                "px-2 py-0.5 rounded text-[10px] font-black",
-                ep.method === 'POST'
-                  ? "bg-green-600/20 text-green-400"
-                  : "bg-blue-600/20 text-blue-400"
-              )}>
-                {ep.method}
-              </span>
+          <div key={i} className="p-4 rounded-2xl bg-black/40 border border-white/5 hover:bg-white/[0.02] transition-colors group shadow-inner">
+            <div className="flex items-center gap-2 mb-3">
+              <span className={cn("px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-widest border",
+                ep.method === 'POST' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-blue-500/10 text-blue-400 border-blue-500/20"
+              )}>{ep.method}</span>
             </div>
-            <p className="text-xs font-mono text-slate-300">{ep.path}</p>
-            <p className="text-[10px] text-slate-500 mt-1">{ep.desc}</p>
+            <p className="text-sm font-mono text-slate-300 truncate mb-1 group-hover:text-white transition-colors">{ep.path}</p>
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{ep.desc}</p>
           </div>
         ))}
       </div>
@@ -296,182 +204,83 @@ const OverviewSection = ({ theme }: { theme: Theme }) => (
 );
 
 // Servers API Keys Section
-const ServersApiKeysSection = ({
-  theme,
-  servers,
-  loading,
-  visibleKeys,
-  revealedKeys,
-  copiedKey,
-  refreshingId,
-  onRefresh,
-  onToggleVisibility,
-  onCopy,
-  onRegenerate,
-  onReveal,
-}: {
-  theme: Theme;
-  servers: any[];
-  loading: boolean;
-  visibleKeys: Set<string>;
-  revealedKeys: Record<string, string>;
-  copiedKey: string | null;
-  refreshingId: string | null;
-  onRefresh: () => void;
-  onToggleVisibility: (id: string) => void;
-  onCopy: (text: string, id: string) => void;
-  onRegenerate: (id: string) => void;
-  onReveal: (id: string) => void;
-}) => (
-  <div className={cn(
-    "rounded-2xl border overflow-hidden",
-    theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-  )}>
-    <div className="flex justify-between items-center p-4 border-b border-slate-800">
-      <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-        API Keys theo Server
+const ServersApiKeysSection = ({ servers, loading, revealedKeys, copiedKey, refreshingId, onRefresh, onCopy, onRegenerate, onReveal }: any) => (
+  <div className="glass-panel rounded-3xl border border-white/5 overflow-hidden">
+    <div className="flex justify-between items-center p-6 border-b border-white/5 bg-white/[0.02]">
+      <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+        <Key size={14} className="text-blue-400" /> API Keys Của Từng Server
       </h3>
-      <button
-        onClick={onRefresh}
-        className={cn(
-          "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all",
-          theme === 'dark'
-            ? "bg-slate-800 hover:bg-slate-700 text-slate-300"
-            : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-        )}
-      >
-        <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-        Làm mới
+      <button onClick={onRefresh} className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-black/40 border border-white/10 hover:bg-white/10 text-slate-300 transition-all">
+        <RefreshCw size={14} className={loading ? "animate-spin text-blue-400" : ""} /> Làm mới
       </button>
     </div>
 
-    <div className="divide-y divide-slate-800">
+    <div className="divide-y divide-white/5">
       {loading ? (
-        <div className="p-8 text-center text-slate-400">
-          <RefreshCw size={24} className="animate-spin mx-auto mb-2" />
-          Đang tải...
+        <div className="p-20 text-center flex flex-col items-center justify-center gap-4">
+          <div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin shadow-[0_0_15px_rgba(59,130,246,0.5)]" />
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Đang đồng bộ dữ liệu API...</p>
         </div>
       ) : servers.length === 0 ? (
-        <div className="p-8 text-center text-slate-400">
-          <Server size={24} className="mx-auto mb-2 opacity-50" />
-          Chưa có server nào. Thêm server để nhận API Key.
+        <div className="p-20 text-center flex flex-col items-center justify-center gap-4 opacity-50">
+          <div className="w-20 h-20 rounded-full border border-dashed border-slate-500 flex items-center justify-center">
+            <Server size={32} className="text-slate-400" />
+          </div>
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Chưa có server nào. Hãy thêm server trước.</p>
         </div>
       ) : (
-        servers.map(server => {
+        servers.map((server: any) => {
           const apiKey = server.apiKeys?.find((k: any) => k.isActive);
-          const serverKeyId = `${server.id}-${apiKey?.id || 'none'}`;
-
           return (
-            <div key={server.id} className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "w-10 h-10 rounded-xl flex items-center justify-center",
-                    server.status === 'Online'
-                      ? "bg-green-600/20"
-                      : server.status === 'Warning'
-                        ? "bg-amber-600/20"
-                        : "bg-slate-700/50"
+            <div key={server.id} className="p-6 transition-colors hover:bg-white/[0.02]">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-4">
+                  <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center border shadow-inner",
+                    server.status === 'Online' ? "bg-emerald-500/10 border-emerald-500/20" : server.status === 'Warning' ? "bg-amber-500/10 border-amber-500/20" : "bg-slate-800/50 border-white/5"
                   )}>
-                    <Server
-                      size={18}
-                      className={
-                        server.status === 'Online'
-                          ? "text-green-400"
-                          : server.status === 'Warning'
-                            ? "text-amber-400"
-                            : "text-slate-500"
-                      }
-                    />
+                    <Server size={24} className={cn("drop-shadow-[0_0_8px_currentColor]", server.status === 'Online' ? "text-emerald-400" : server.status === 'Warning' ? "text-amber-400" : "text-slate-500")} />
                   </div>
                   <div>
-                    <h4 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-                      {server.name}
-                    </h4>
-                    <p className="text-xs text-slate-400">{server.ipAddress}</p>
+                    <h4 className="text-lg font-black text-white">{server.name}</h4>
+                    <p className="text-xs font-mono text-slate-400 mt-1">{server.ipAddress}</p>
                   </div>
                 </div>
-                <span className={cn(
-                  "px-3 py-1 rounded-full text-xs font-bold",
-                  server.status === 'Online'
-                    ? "bg-green-600/20 text-green-400"
-                    : server.status === 'Warning'
-                      ? "bg-amber-600/20 text-amber-400"
-                      : "bg-slate-700/50 text-slate-400"
-                )}>
-                  {server.status}
-                </span>
+                <span className={cn("px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border",
+                  server.status === 'Online' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" : server.status === 'Warning' ? "bg-amber-500/10 text-amber-400 border-amber-500/30" : "bg-slate-800/50 text-slate-400 border-white/5"
+                )}>{server.status}</span>
               </div>
 
               {apiKey ? (
-                <div className={cn(
-                  "p-4 rounded-xl",
-                  theme === 'dark' ? "bg-slate-950/50" : "bg-slate-50"
-                )}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">API Key</span>
+                <div className="p-5 rounded-2xl bg-black/40 border border-white/10 shadow-inner">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Active API Key</span>
                     <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => onReveal(server.id)}
-                        className={cn(
-                          "px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1",
-                          revealedKeys[server.id]
-                            ? "bg-blue-600/20 text-blue-400 hover:bg-blue-600/30"
-                            : theme === 'dark'
-                              ? "bg-slate-800 hover:bg-slate-700 text-slate-300"
-                              : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                        )}
-                      >
-                        <Key size={12} />
-                        {revealedKeys[server.id] ? "Ẩn Key" : "Hiện Key"}
+                      <button onClick={() => onReveal(server.id)} className={cn("px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-colors flex items-center gap-2 border",
+                          revealedKeys[server.id] ? "bg-blue-600/20 text-blue-400 border-blue-500/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]" : "bg-white/5 hover:bg-white/10 text-slate-300 border-white/5"
+                        )}>
+                        {revealedKeys[server.id] ? <><EyeOff size={14} /> Ẩn Key</> : <><Eye size={14} /> Hiện Key</>}
                       </button>
                       {revealedKeys[server.id] && (
-                        <button
-                          onClick={() => onCopy(revealedKeys[server.id], `full-${server.id}`)}
-                          className={cn(
-                            "p-1.5 rounded-lg transition-colors",
-                            theme === 'dark' ? "hover:bg-slate-800" : "hover:bg-slate-200"
-                          )}
-                        >
-                          <Copy size={14} className={copiedKey === `full-${server.id}` ? "text-green-400" : "text-slate-400"} />
+                        <button onClick={() => onCopy(revealedKeys[server.id], `full-${server.id}`)} className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 transition-colors border border-white/5">
+                          <Copy size={16} className={copiedKey === `full-${server.id}` ? "text-emerald-400" : ""} />
                         </button>
                       )}
-                      <button
-                        onClick={() => onRegenerate(server.id)}
-                        disabled={refreshingId === server.id}
-                        className={cn(
-                          "p-1.5 rounded-lg transition-colors",
-                          theme === 'dark' ? "hover:bg-slate-800" : "hover:bg-slate-200"
-                        )}
-                      >
-                        <RefreshCw
-                          size={14}
-                          className={refreshingId === server.id ? "animate-spin text-blue-400" : "text-slate-400"}
-                        />
+                      <button onClick={() => onRegenerate(server.id)} disabled={refreshingId === server.id} className="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 hover:border-rose-500/30 transition-colors border border-white/5" title="Tạo mới key">
+                        <RefreshCw size={16} className={refreshingId === server.id ? "animate-spin text-blue-400" : ""} />
                       </button>
                     </div>
                   </div>
-                  <code className={cn(
-                    "block text-sm font-mono break-all",
-                    theme === 'dark' ? "text-slate-300" : "text-slate-700"
-                  )}>
-                    {revealedKeys[server.id] ? (
-                      <span className="text-blue-400">{revealedKeys[server.id]}</span>
-                    ) : (
-                      <span className="text-slate-500 italic">Nhấn "Hiện Key" để xem API Key đầy đủ</span>
-                    )}
+                  <code className="block p-4 rounded-xl bg-black/60 border border-white/5 text-sm font-mono break-all text-slate-300">
+                    {revealedKeys[server.id] ? <span className="text-emerald-400 drop-shadow-[0_0_5px_currentColor]">{revealedKeys[server.id]}</span> : <span className="text-slate-500 italic flex items-center gap-2"><Lock size={14} /> •••••••••••••••••••••••••••••••• (Nhấn Hiện Key)</span>}
                   </code>
-                  <div className="flex items-center gap-4 mt-3 text-xs text-slate-500">
-                    <span>Prefix: <code className="font-mono text-slate-400">{apiKey.keyPrefix || 'N/A'}</code></span>
-                    <span>Created: {formatDateOnlyVi(apiKey.createdAt)}</span>
+                  <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-white/5 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    <span>Prefix: <code className="font-mono text-blue-400 ml-1 px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">{apiKey.keyPrefix || 'N/A'}</code></span>
+                    <span>Created: <span className="font-mono text-slate-400 ml-1">{formatDateOnlyVi(apiKey.createdAt)}</span></span>
                   </div>
                 </div>
               ) : (
-                <div className={cn(
-                  "p-4 rounded-xl text-center text-sm text-slate-400",
-                  theme === 'dark' ? "bg-slate-950/50" : "bg-slate-50"
-                )}>
-                  Chưa có API Key active
+                <div className="p-8 rounded-2xl bg-black/40 border border-white/5 border-dashed text-center">
+                  <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">Không có API Key kích hoạt</p>
                 </div>
               )}
             </div>
@@ -483,273 +292,106 @@ const ServersApiKeysSection = ({
 );
 
 // API Docs Section
-const ApiDocsSection = ({ theme }: { theme: Theme }) => (
-  <div className="space-y-4">
-    <div className={cn(
-      "rounded-2xl border overflow-hidden",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <div className="p-4 border-b border-slate-800">
-        <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-          Authentication
-        </h3>
-      </div>
-      <div className="p-4">
-        <p className="text-sm text-slate-400 mb-4">
-          Tất cả API requests cần include JWT token trong header:
-        </p>
-        <pre className={cn(
-          "p-4 rounded-xl text-sm font-mono overflow-x-auto",
-          theme === 'dark' ? "bg-slate-950" : "bg-slate-50"
-        )}>{`Authorization: Bearer eyJhbGciOiJIUzI1NiIs...`}</pre>
-      </div>
-    </div>
-
-    <div className={cn(
-      "rounded-2xl border overflow-hidden",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <div className="p-4 border-b border-slate-800">
-        <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-          Log Ingest Endpoint
-        </h3>
-      </div>
-      <div className="p-4 space-y-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-3 py-1 rounded bg-green-600/20 text-green-400 text-xs font-black">POST</span>
-            <code className="text-sm font-mono">/api/logs/ingest</code>
-          </div>
-          <p className="text-sm text-slate-400">Gửi traffic logs từ agent lên server</p>
+const ApiDocsSection = () => (
+  <div className="space-y-6">
+    {[
+      { title: 'Authentication', desc: 'Sử dụng JWT Token cho mọi request', code: `Authorization: Bearer eyJhbGciOiJIUzI1NiIs...`, type: 'header' },
+      { title: 'Log Ingest Endpoint', method: 'POST', path: '/api/logs/ingest', desc: 'Gửi traffic logs từ agent', code: `{\n  "logs": [\n    {\n      "sourceIp": "192.168.1.100",\n      "destinationIp": "10.0.0.1",\n      "sourcePort": 54321,\n      "destinationPort": 443,\n      "protocol": "TCP",\n      "bytesIn": 1024,\n      "bytesOut": 2048,\n      "requestCount": 1\n    }\n  ],\n  "cpuPercent": 45.5,\n  "ramPercent": 62.3,\n  "diskPercent": 55.0\n}` },
+      { title: 'Trigger Alert Endpoint', method: 'POST', path: '/api/alerts/trigger', desc: 'AI Engine trigger alert', code: `{\n  "severity": "High",\n  "alertType": "BruteForce",\n  "title": "SSH Brute Force Attack Detected",\n  "description": "Multiple failed SSH login attempts",\n  "sourceIp": "192.168.1.100",\n  "mitreTechnique": "T1110",\n  "anomalyScore": 0.85\n}` },
+      { title: 'Block IP Endpoint', method: 'POST', path: '/api/defense/block-ip', desc: 'Block IP tự động', code: `{\n  "ip": "192.168.1.100",\n  "attackType": "BruteForce",\n  "severity": "High",\n  "reason": "Multiple failed SSH login attempts",\n  "blockedBy": "AI-Engine",\n  "blockDurationMinutes": 60\n}` }
+    ].map((doc, i) => (
+      <div key={i} className="glass-panel rounded-3xl border border-white/5 overflow-hidden">
+        <div className="p-5 border-b border-white/5 bg-white/[0.02]">
+          <h3 className="text-sm font-black text-white flex items-center gap-3">
+            <BookOpen size={16} className="text-blue-400" /> {doc.title}
+          </h3>
         </div>
-        <pre className={cn(
-          "p-4 rounded-xl text-xs font-mono overflow-x-auto",
-          theme === 'dark' ? "bg-slate-950" : "bg-slate-50"
-        )}>{`{
-  "logs": [
-    {
-      "sourceIp": "192.168.1.100",
-      "destinationIp": "10.0.0.1",
-      "sourcePort": 54321,
-      "destinationPort": 443,
-      "protocol": "TCP",
-      "bytesIn": 1024,
-      "bytesOut": 2048,
-      "requestCount": 1
-    }
-  ],
-  "cpuPercent": 45.5,
-  "ramPercent": 62.3,
-  "diskPercent": 55.0
-}`}</pre>
-      </div>
-    </div>
-
-    <div className={cn(
-      "rounded-2xl border overflow-hidden",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <div className="p-4 border-b border-slate-800">
-        <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-          Trigger Alert Endpoint
-        </h3>
-      </div>
-      <div className="p-4 space-y-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-3 py-1 rounded bg-green-600/20 text-green-400 text-xs font-black">POST</span>
-            <code className="text-sm font-mono">/api/alerts/trigger</code>
-          </div>
-          <p className="text-sm text-slate-400">AI Engine trigger alert khi phát hiện tấn công</p>
+        <div className="p-6 space-y-4">
+          {doc.type !== 'header' && (
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <span className="px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-black uppercase tracking-widest">{doc.method}</span>
+                <code className="text-sm font-mono text-slate-300">{doc.path}</code>
+              </div>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">{doc.desc}</p>
+            </div>
+          )}
+          {doc.type === 'header' && <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">{doc.desc}</p>}
+          <pre className="p-5 rounded-2xl bg-black/60 border border-white/5 text-xs font-mono text-emerald-400/90 overflow-x-auto shadow-inner leading-relaxed">
+            {doc.code}
+          </pre>
         </div>
-        <pre className={cn(
-          "p-4 rounded-xl text-xs font-mono overflow-x-auto",
-          theme === 'dark' ? "bg-slate-950" : "bg-slate-50"
-        )}>{`{
-  "severity": "High",
-  "alertType": "BruteForce",
-  "title": "SSH Brute Force Attack Detected",
-  "description": "Multiple failed SSH login attempts",
-  "sourceIp": "192.168.1.100",
-  "mitreTechnique": "T1110",
-  "anomalyScore": 0.85
-}`}</pre>
       </div>
-    </div>
-
-    <div className={cn(
-      "rounded-2xl border overflow-hidden",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <div className="p-4 border-b border-slate-800">
-        <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-          Block IP Endpoint
-        </h3>
-      </div>
-      <div className="p-4 space-y-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-3 py-1 rounded bg-green-600/20 text-green-400 text-xs font-black">POST</span>
-            <code className="text-sm font-mono">/api/defense/block-ip</code>
-          </div>
-          <p className="text-sm text-slate-400">Block IP tự động hoặc thủ công</p>
-        </div>
-        <pre className={cn(
-          "p-4 rounded-xl text-xs font-mono overflow-x-auto",
-          theme === 'dark' ? "bg-slate-950" : "bg-slate-50"
-        )}>{`{
-  "ip": "192.168.1.100",
-  "attackType": "BruteForce",
-  "severity": "High",
-  "reason": "Multiple failed SSH login attempts",
-  "blockedBy": "AI-Engine",
-  "blockDurationMinutes": 60
-}`}</pre>
-      </div>
-    </div>
+    ))}
   </div>
 );
 
 // Guide Section
-const GuideSection = ({
-  theme,
-  guide,
-  setGuide,
-  onSave,
-}: {
-  theme: Theme;
-  guide: any;
-  setGuide: (g: any) => void;
-  onSave: () => void;
-}) => {
+const GuideSection = ({ guide, setGuide, onSave }: any) => {
   const [editingGuide, setEditingGuide] = useState(guide || {
-    title: 'Hướng dẫn tích hợp VeriChainIDS Agent',
-    description: 'Tài liệu hướng dẫn cách cài đặt và sử dụng VeriChainIDS Agent',
+    title: 'Hướng dẫn tích hợp TrustIDS Agent', description: 'Tài liệu hướng dẫn cách cài đặt và sử dụng TrustIDS Agent',
     steps: [
-      { id: '1', title: 'Cài đặt Agent', content: 'Tải và cài đặt VeriChainIDS Agent trên server của bạn.' },
+      { id: '1', title: 'Cài đặt Agent', content: 'Tải và cài đặt TrustIDS Agent trên server của bạn.' },
       { id: '2', title: 'Cấu hình API Key', content: 'Sao chép API Key từ trang Quản lý API và dán vào file cấu hình.' },
       { id: '3', title: 'Khởi động Agent', content: 'Chạy agent và xác minh kết nối thành công.' },
     ]
   });
 
-  const addStep = () => {
-    setEditingGuide({
-      ...editingGuide,
-      steps: [...editingGuide.steps, { id: `${Date.now()}`, title: 'Bước mới', content: 'Mô tả...' }]
-    });
-  };
-
-  const updateStep = (id: string, field: string, value: string) => {
-    setEditingGuide({
-      ...editingGuide,
-      steps: editingGuide.steps.map((s: any) => s.id === id ? { ...s, [field]: value } : s)
-    });
-  };
-
-  const deleteStep = (id: string) => {
-    setEditingGuide({
-      ...editingGuide,
-      steps: editingGuide.steps.filter((s: any) => s.id !== id)
-    });
-  };
+  const updateStep = (id: string, field: string, value: string) => setEditingGuide({ ...editingGuide, steps: editingGuide.steps.map((s: any) => s.id === id ? { ...s, [field]: value } : s) });
+  const addStep = () => setEditingGuide({ ...editingGuide, steps: [...editingGuide.steps, { id: `${Date.now()}`, title: 'Bước mới', content: 'Mô tả...' }] });
+  const deleteStep = (id: string) => setEditingGuide({ ...editingGuide, steps: editingGuide.steps.filter((s: any) => s.id !== id) });
 
   return (
-    <div className={cn(
-      "rounded-2xl border overflow-hidden",
-      theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200"
-    )}>
-      <div className="flex justify-between items-center p-4 border-b border-slate-800">
-        <h3 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-          Hướng dẫn tích hợp
+    <div className="glass-panel rounded-3xl border border-white/5 overflow-hidden">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-6 border-b border-white/5 bg-white/[0.02]">
+        <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+          <Terminal size={14} className="text-blue-400" /> Cấu Hình Hướng Dẫn
         </h3>
-        <div className="flex gap-2">
-          <button
-            onClick={addStep}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white"
-          >
-            <Plus size={14} />
-            Thêm bước
+        <div className="flex gap-2 w-full sm:w-auto">
+          <button onClick={addStep} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest bg-white/5 hover:bg-white/10 text-white transition-all border border-white/5">
+            <Plus size={14} /> Thêm bước
           </button>
-          <button
-            onClick={() => { setGuide(editingGuide); onSave(); }}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-green-600 hover:bg-green-500 text-white"
-          >
-            <Save size={14} />
-            Lưu
+          <button onClick={() => { setGuide(editingGuide); onSave(); }} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)] transition-all">
+            <Save size={14} /> Lưu
           </button>
         </div>
       </div>
 
-      <div className="p-6 space-y-6">
-        <div>
-          <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Tiêu đề</label>
-          <input
-            type="text"
-            value={editingGuide.title}
-            onChange={(e) => setEditingGuide({ ...editingGuide, title: e.target.value })}
-            className={cn(
-              "w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50",
-              theme === 'dark' ? "bg-slate-950 border border-slate-800 text-white" : "bg-slate-50 border border-slate-200"
-            )}
-          />
+      <div className="p-6 sm:p-8 space-y-8">
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Tiêu đề tài liệu</label>
+            <input type="text" value={editingGuide.title} onChange={(e) => setEditingGuide({ ...editingGuide, title: e.target.value })}
+              className="w-full px-5 py-3.5 rounded-2xl bg-black/40 border border-white/10 text-white placeholder-slate-600 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all text-sm font-bold" />
+          </div>
+          <div className="space-y-2">
+            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Mô tả tổng quan</label>
+            <textarea value={editingGuide.description} onChange={(e) => setEditingGuide({ ...editingGuide, description: e.target.value })} rows={2}
+              className="w-full px-5 py-3.5 rounded-2xl bg-black/40 border border-white/10 text-white placeholder-slate-600 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all text-sm font-medium resize-none" />
+          </div>
         </div>
 
-        <div>
-          <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Mô tả</label>
-          <textarea
-            value={editingGuide.description}
-            onChange={(e) => setEditingGuide({ ...editingGuide, description: e.target.value })}
-            rows={2}
-            className={cn(
-              "w-full rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50",
-              theme === 'dark' ? "bg-slate-950 border border-slate-800 text-white" : "bg-slate-50 border border-slate-200"
-            )}
-          />
-        </div>
-
-        <div className="space-y-4 pt-4 border-t border-slate-800">
-          <h4 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-            Các bước tích hợp
-          </h4>
-          {editingGuide.steps?.map((step: any, index: number) => (
-            <div
-              key={step.id}
-              className={cn(
-                "p-4 rounded-xl relative group",
-                theme === 'dark' ? "bg-slate-950/50" : "bg-slate-50"
-              )}
-            >
-              <button
-                onClick={() => deleteStep(step.id)}
-                className="absolute top-2 right-2 p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-rose-500"
-              >
-                <Trash2 size={14} />
-              </button>
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 font-bold text-sm flex items-center justify-center">
-                  {index + 1}
-                </span>
-                <input
-                  type="text"
-                  value={step.title}
-                  onChange={(e) => updateStep(step.id, 'title', e.target.value)}
-                  className={cn(
-                    "flex-1 rounded-lg px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/50",
-                    theme === 'dark' ? "bg-slate-900 border border-slate-800 text-white" : "bg-white border border-slate-200"
-                  )}
-                />
-              </div>
-              <textarea
-                value={step.content}
-                onChange={(e) => updateStep(step.id, 'content', e.target.value)}
-                rows={3}
-                className={cn(
-                  "w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50",
-                  theme === 'dark' ? "bg-slate-900 border border-slate-800 text-slate-300" : "bg-white border border-slate-200"
-                )}
-              />
-            </div>
-          ))}
+        <div className="space-y-4 pt-8 border-t border-white/5">
+          <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-6">Chi Tiết Các Bước</h4>
+          <AnimatePresence>
+            {editingGuide.steps?.map((step: any, index: number) => (
+              <motion.div key={step.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
+                className="p-5 rounded-2xl bg-black/40 border border-white/5 relative group hover:bg-white/[0.02] transition-colors shadow-inner">
+                <button onClick={() => deleteStep(step.id)} className="absolute top-4 right-4 p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20">
+                  <Trash2 size={14} />
+                </button>
+                <div className="flex items-center gap-4 mb-4 pr-12">
+                  <span className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 font-black text-sm flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(59,130,246,0.1)]">
+                    {index + 1}
+                  </span>
+                  <input type="text" value={step.title} onChange={(e) => updateStep(step.id, 'title', e.target.value)}
+                    className="flex-1 bg-transparent border-b border-white/10 focus:border-blue-500 px-2 py-1 text-base font-bold text-white outline-none transition-colors" placeholder="Tên bước..." />
+                </div>
+                <textarea value={step.content} onChange={(e) => updateStep(step.id, 'content', e.target.value)} rows={3}
+                  className="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/5 text-slate-300 placeholder-slate-600 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all text-sm resize-none" placeholder="Mô tả chi tiết..." />
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       </div>
     </div>

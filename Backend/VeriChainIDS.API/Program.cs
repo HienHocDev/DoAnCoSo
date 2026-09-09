@@ -1,7 +1,7 @@
 using System.Text;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Hubs;
-using VeriChainIDS.API.Middlewares;
+using TrustIDS.API.Data;
+using TrustIDS.API.Hubs;
+using TrustIDS.API.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -19,7 +19,7 @@ try
 }
 catch { /* ignore parse errors */ }
 
-builder.Services.AddDbContext<VeriChainIDSDbContext>(options =>
+builder.Services.AddDbContext<TrustIDSDbContext>(options =>
     options.UseSqlServer(connectionString, sqlOptions =>
     {
         sqlOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(30), null);
@@ -41,7 +41,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "VeriChainIDS SOC API",
+        Title = "TrustIDS SOC API",
         Version = "v1",
         Description = "Security Operations Center API - SOC Platform"
     });
@@ -112,13 +112,13 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddScoped<VeriChainIDS.API.Services.IJwtService, VeriChainIDS.API.Services.JwtService>();
-builder.Services.AddScoped<VeriChainIDS.API.Services.IEmailService, VeriChainIDS.API.Services.EmailService>();
-builder.Services.AddScoped<VeriChainIDS.API.Services.ITelegramService, VeriChainIDS.API.Services.TelegramService>();
-builder.Services.AddHttpClient<VeriChainIDS.API.Services.IBlockchainService, VeriChainIDS.API.Services.CardanoBlockchainService>();
-builder.Services.AddHostedService<VeriChainIDS.API.Services.AlertDigestBackgroundService>();
-builder.Services.AddHostedService<VeriChainIDS.API.Services.AgentHealthBackgroundService>();
-builder.Services.AddHostedService<VeriChainIDS.API.Services.BlockchainConfirmationBackgroundService>();
+builder.Services.AddScoped<TrustIDS.API.Services.IJwtService, TrustIDS.API.Services.JwtService>();
+builder.Services.AddScoped<TrustIDS.API.Services.IEmailService, TrustIDS.API.Services.EmailService>();
+builder.Services.AddScoped<TrustIDS.API.Services.ITelegramService, TrustIDS.API.Services.TelegramService>();
+builder.Services.AddHttpClient<TrustIDS.API.Services.IBlockchainService, TrustIDS.API.Services.CardanoBlockchainService>();
+builder.Services.AddHostedService<TrustIDS.API.Services.AlertDigestBackgroundService>();
+builder.Services.AddHostedService<TrustIDS.API.Services.AgentHealthBackgroundService>();
+builder.Services.AddHostedService<TrustIDS.API.Services.BlockchainConfirmationBackgroundService>();
 builder.Services.AddHttpClient();
 
 builder.Services.AddCors(options =>
@@ -158,7 +158,7 @@ var app = builder.Build();
 // Auto-migrate database on startup
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<VeriChainIDSDbContext>();
+    var db = scope.ServiceProvider.GetRequiredService<TrustIDSDbContext>();
     try
     {
         await db.Database.EnsureCreatedAsync();
@@ -326,7 +326,7 @@ BEGIN
         BlockchainRecordId UNIQUEIDENTIFIER NULL,
         RecordType NVARCHAR(50) NOT NULL,
         EntityId NVARCHAR(200) NOT NULL,
-        SchemaVersion NVARCHAR(80) NOT NULL DEFAULT 'verichainids.evidence.v1',
+        SchemaVersion NVARCHAR(80) NOT NULL DEFAULT 'TrustIDS.evidence.v1',
         SnapshotHash NVARCHAR(64) NOT NULL,
         SnapshotJson NVARCHAR(MAX) NOT NULL,
         CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
@@ -339,7 +339,7 @@ BEGIN
     IF COL_LENGTH('EvidenceSnapshots', 'BlockchainRecordId') IS NULL
         ALTER TABLE EvidenceSnapshots ADD BlockchainRecordId UNIQUEIDENTIFIER NULL;
     IF COL_LENGTH('EvidenceSnapshots', 'SchemaVersion') IS NULL
-        ALTER TABLE EvidenceSnapshots ADD SchemaVersion NVARCHAR(80) NOT NULL DEFAULT 'verichainids.evidence.v1';
+        ALTER TABLE EvidenceSnapshots ADD SchemaVersion NVARCHAR(80) NOT NULL DEFAULT 'TrustIDS.evidence.v1';
 END;
 
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_EvidenceSnapshots_Tenant_Record_Entity' AND object_id = OBJECT_ID('EvidenceSnapshots'))
@@ -358,7 +358,7 @@ IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_EvidenceSnapshots_Bloc
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "VeriChainIDS API v1");
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "TrustIDS API v1");
     c.RoutePrefix = "swagger";
 });
 
@@ -376,13 +376,13 @@ app.MapHealthChecks("/api/health");
 
 app.MapGet("/", () => new
 {
-    name = "VeriChainIDS SOC API",
+    name = "TrustIDS SOC API",
     version = "1.0.0",
     status = "running",
     docs = "/swagger",
     health = "/health"
 });
 
-Console.WriteLine("VeriChainIDS API listening on http://localhost:5000 (LAN + localhost)");
+Console.WriteLine("TrustIDS API listening on http://localhost:5000 (LAN + localhost)");
 
 app.Run();

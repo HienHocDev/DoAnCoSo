@@ -1,1 +1,1 @@
-"""VeriChainIDS Cardano blockchain integration package."""
+"""TrustIDS Cardano blockchain integration package."""

@@ -2,13 +2,13 @@
 chcp 65001 >nul 2>&1
 echo.
 echo ============================================================
-echo   VeriChainIDS Agent - Setup/Remove Script
+echo   TrustIDS Agent - Setup/Remove Script
 echo ============================================================
 echo.
 
 set "SCRIPT_DIR=%~dp0"
-set "EXE_NAME=VeriChainIDSAgent.exe"
-set "TASK_NAME=VeriChainIDSAgent"
+set "EXE_NAME=TrustIDSAgent.exe"
+set "TASK_NAME=TrustIDSAgent"
 
 echo Options:
 echo   [1] Install to Windows Startup (Task Scheduler)
@@ -25,7 +25,7 @@ if "%choice%"=="4" goto end
 
 :install
 echo.
-echo [INFO] Installing VeriChainIDS Agent to startup...
+echo [INFO] Installing TrustIDS Agent to startup...
 echo.
 
 REM Check if exe exists
@@ -73,8 +73,8 @@ goto end
 :remove_config
 echo.
 echo [INFO] Removing configuration...
-if exist "%APPDATA%\VeriChainIDS" (
-    rmdir /s /q "%APPDATA%\VeriChainIDS"
+if exist "%APPDATA%\TrustIDS" (
+    rmdir /s /q "%APPDATA%\TrustIDS"
     echo [SUCCESS] Configuration removed
 ) else (
     echo [INFO] No configuration found

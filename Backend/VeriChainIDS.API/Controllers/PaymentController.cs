@@ -1,24 +1,24 @@
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
-using VeriChainIDS.API.Services;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
+using TrustIDS.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/payment")]
 public class PaymentController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly IEmailService _emailService;
     private readonly ILogger<PaymentController> _logger;
 
     public PaymentController(
-        VeriChainIDSDbContext db,
+        TrustIDSDbContext db,
         IEmailService emailService,
         ILogger<PaymentController> logger)
     {
@@ -86,7 +86,7 @@ public class PaymentController : ControllerBase
         }
 
         var orderId = $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
-        var description = $"Thanh toan goi {request.PlanName} - VeriChainIDS SOC";
+        var description = $"Thanh toan goi {request.PlanName} - TrustIDS SOC";
 
         // VNPay removed - return demo payment URL
         var paymentUrl = $"/payment-result?orderId={orderId}&status=demo";

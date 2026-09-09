@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Activity,
   AlertTriangle,
@@ -224,7 +225,7 @@ export const BlockchainVerify = ({ theme }: BlockchainVerifyProps) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `verichainids-proof-${record.recordType}-${record.id.slice(0, 8)}.${format}`;
+      a.download = `TrustIDS-proof-${record.recordType}-${record.id.slice(0, 8)}.${format}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -335,8 +336,10 @@ export const BlockchainVerify = ({ theme }: BlockchainVerifyProps) => {
     }
   };
 
+  const containerVariants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } };
+
   return (
-    <div className="space-y-6">
+    <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className={cn('text-2xl font-bold flex items-center gap-2', theme === 'dark' ? 'text-white' : 'text-slate-900')}>
@@ -356,7 +359,7 @@ export const BlockchainVerify = ({ theme }: BlockchainVerifyProps) => {
       </div>
 
       {health && (
-        <div className={cn('border rounded-lg p-4', theme === 'dark' ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
+        <div className={cn('glass-panel rounded-3xl p-6 relative overflow-hidden group border transition-all hover:border-white/10', theme === 'dark' ? 'border-white/5' : 'bg-white border-slate-200 shadow-sm')}>
           <div className="mb-4 flex items-center gap-2">
             <Activity size={18} className="text-cyan-400" />
             <h3 className={cn('font-bold', theme === 'dark' ? 'text-white' : 'text-slate-900')}>Blockchain Health</h3>
@@ -433,7 +436,7 @@ export const BlockchainVerify = ({ theme }: BlockchainVerifyProps) => {
         </div>
       )}
 
-      <div className={cn('border rounded-lg p-5', theme === 'dark' ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
+      <div className={cn('glass-panel rounded-3xl p-6 relative overflow-hidden group border transition-all hover:border-white/10', theme === 'dark' ? 'border-white/5' : 'bg-white border-slate-200 shadow-sm')}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <RadioTower size={18} className="text-violet-400" />
@@ -543,7 +546,7 @@ export const BlockchainVerify = ({ theme }: BlockchainVerifyProps) => {
         )}
       </div>
 
-      <div className={cn('border rounded-lg p-5', theme === 'dark' ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
+      <div className={cn('glass-panel rounded-3xl p-6 relative overflow-hidden group border transition-all hover:border-white/10', theme === 'dark' ? 'border-white/5' : 'bg-white border-slate-200 shadow-sm')}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <GitBranch size={18} className="text-emerald-400" />
@@ -648,7 +651,7 @@ export const BlockchainVerify = ({ theme }: BlockchainVerifyProps) => {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <form
           onSubmit={verify}
-          className={cn('xl:col-span-1 border rounded-lg p-5 space-y-4', theme === 'dark' ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200 shadow-sm')}
+          className={cn('xl:col-span-1 glass-panel rounded-3xl p-6 relative overflow-hidden group border transition-all hover:border-white/10 space-y-4', theme === 'dark' ? 'border-white/5' : 'bg-white border-slate-200 shadow-sm')}
         >
           <div className="flex items-center gap-2">
             <FileCheck2 size={18} className="text-cyan-400" />
@@ -711,7 +714,7 @@ export const BlockchainVerify = ({ theme }: BlockchainVerifyProps) => {
           )}
         </form>
 
-        <div className={cn('xl:col-span-2 border rounded-lg overflow-hidden', theme === 'dark' ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
+        <div className={cn('xl:col-span-2 border rounded-lg overflow-hidden', theme === 'dark' ? 'border-white/5' : 'bg-white border-slate-200 shadow-sm')}>
           <div className={cn('p-4 border-b flex flex-wrap items-center justify-between gap-3', theme === 'dark' ? 'border-slate-800' : 'border-slate-100')}>
             <h3 className={cn('font-bold', theme === 'dark' ? 'text-white' : 'text-slate-900')}>Evidence Records</h3>
             <div className="flex flex-wrap gap-2">
@@ -876,7 +879,7 @@ export const BlockchainVerify = ({ theme }: BlockchainVerifyProps) => {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
@@ -1038,7 +1041,7 @@ const StatBlock = ({ theme, icon: Icon, label, value, tone }: {
   value: number;
   tone: 'blue' | 'emerald' | 'amber' | 'rose';
 }) => (
-  <div className={cn('border rounded-lg p-4', theme === 'dark' ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
+  <div className={cn('glass-panel rounded-3xl p-6 relative overflow-hidden group border transition-all hover:border-white/10', theme === 'dark' ? 'border-white/5' : 'bg-white border-slate-200 shadow-sm')}>
     <div className="flex items-center justify-between gap-3">
       <div>
         <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">{label}</p>
@@ -1102,7 +1105,7 @@ const truncateMiddle = (value: string, start = 8, end = 6) =>
 
 const createProofPdf = (report: BlockchainProofReport): string => {
   const lines = [
-    'VeriChainIDS Blockchain Proof Report',
+    'TrustIDS Blockchain Proof Report',
     `Evidence ID: ${report.evidenceId}`,
     `Record Type: ${report.recordType}`,
     `Entity ID: ${report.entityId}`,
@@ -1155,3 +1158,4 @@ const escapePdfText = (value: string): string =>
     .replace(/\(/g, '\\(')
     .replace(/\)/g, '\\)')
     .slice(0, 112);
+

@@ -252,7 +252,7 @@ export const ApiGuide = ({ theme }: ApiGuideProps) => {
             "text-sm mt-1",
             theme === 'dark' ? "text-slate-400" : "text-slate-500"
           )}>
-            VeriChainIDS SOC Platform — phiên bản 2026
+            TrustIDS SOC Platform — phiên bản 2026
           </p>
         </div>
         <a
@@ -472,7 +472,7 @@ Content-Type: application/json
                 {
                   step: '1',
                   title: 'Tải Agent',
-                  desc: 'Tải VeriChainIDSAgent.exe từ trang Tác nhân & Tài sản',
+                  desc: 'Tải TrustIDSAgent.exe từ trang Tác nhân & Tài sản',
                   code: `# Tải từ trình duyệt:
 ${BASE_URL}/api/download/agent
 
@@ -490,10 +490,10 @@ cm_sk_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`,
                   title: 'Chạy Agent',
                   desc: 'Cài đặt Python 3.8+ và chạy agent với API Key',
                   code: `# Windows:
-.\\VeriChainIDSAgent.exe -k YOUR_API_KEY -u ${BASE_URL}
+.\\TrustIDSAgent.exe -k YOUR_API_KEY -u ${BASE_URL}
 
 # Linux/Mac:
-./VeriChainIDSAgent -k YOUR_API_KEY -u ${BASE_URL}
+./TrustIDSAgent -k YOUR_API_KEY -u ${BASE_URL}
 
 # Python trực tiếp:
 cd Agent/Agent_build_exe

@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Hubs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Hubs;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Middlewares;
+namespace TrustIDS.API.Middlewares;
 
 public class ApiKeyAuthMiddleware
 {
@@ -24,7 +24,7 @@ public class ApiKeyAuthMiddleware
         _alertHub = alertHub;
     }
 
-    public async Task InvokeAsync(HttpContext context, VeriChainIDSDbContext db)
+    public async Task InvokeAsync(HttpContext context, TrustIDSDbContext db)
     {
         var path = context.Request.Path.Value?.ToLower() ?? "";
 

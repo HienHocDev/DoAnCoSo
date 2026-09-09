@@ -60,8 +60,8 @@ export const Header = ({
 
   return (
     <header className={cn(
-      "sticky top-0 z-30 backdrop-blur-md border-b px-4 lg:px-8 py-4 flex justify-between items-center transition-colors duration-300",
-      theme === 'dark' ? "bg-[#020617]/80 border-slate-800" : "bg-white/80 border-slate-200"
+      "sticky top-4 z-30 mx-4 lg:mx-8 mb-4 rounded-2xl glass-panel px-4 lg:px-8 py-3 flex justify-between items-center transition-all duration-300",
+      theme === 'dark' ? "bg-white/5 border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.5)]" : "bg-white/80 border-slate-200"
     )}>
       <div className="flex items-center gap-4">
         <button 
@@ -72,11 +72,11 @@ export const Header = ({
         </button>
         <button 
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className={cn("p-2 rounded-lg hidden lg:block transition-colors", theme === 'dark' ? "hover:bg-slate-800 text-slate-400" : "hover:bg-slate-100 text-slate-500")}
+          className={cn("p-2 rounded-xl hidden lg:block transition-all", "hover:bg-white/10 hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] text-slate-300 hover:text-white")}
         >
           <Menu size={20} />
         </button>
-        <h2 className={cn("text-lg font-semibold capitalize", theme === 'dark' ? "text-white" : "text-slate-900")}>{t[activeTab] || activeTab}</h2>
+        <h2 className="text-xl font-bold capitalize text-white tracking-wide drop-shadow-md">{t[activeTab] || activeTab}</h2>
       </div>
       <div className="flex items-center gap-2 lg:gap-4">
         <div className="relative hidden xl:block">
@@ -92,8 +92,8 @@ export const Header = ({
             }}
             onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
             className={cn(
-              "border rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 w-64 transition-all",
-              theme === 'dark' ? "bg-slate-900 border-slate-800 text-white" : "bg-slate-100 border-slate-200 text-slate-900"
+              "border rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 w-64 transition-all duration-300",
+              isSearchFocused ? "w-80 bg-slate-900/80 border-[var(--color-brand-cyan)] shadow-[0_0_15px_rgba(0,240,255,0.2)] text-white ring-[var(--color-brand-cyan)]/30" : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:border-white/20"
             )}
           />
           
@@ -133,13 +133,13 @@ export const Header = ({
         <div className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className={cn("p-2 rounded-lg relative transition-colors", theme === 'dark' ? "hover:bg-slate-800 text-slate-400" : "hover:bg-slate-200 text-slate-600")}
+            className={cn("p-2.5 rounded-xl relative transition-all", "hover:bg-white/10 text-slate-300 hover:text-[var(--color-brand-cyan)] hover:shadow-[0_0_15px_rgba(0,240,255,0.1)]")}
           >
             <Bell size={20} />
             {unreadCount > 0 && (
               <span className={cn(
-                "absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold text-white rounded-full px-1",
-                unreadCount > 99 ? "bg-rose-600" : "bg-rose-500"
+                "absolute -top-1 -right-1 min-w-[20px] h-[20px] flex items-center justify-center text-[10px] font-bold text-white rounded-full px-1.5 shadow-[0_0_10px_rgba(244,63,94,0.6)] border border-rose-500/50",
+                "bg-gradient-to-tr from-rose-600 to-rose-400"
               )}>
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
@@ -158,8 +158,8 @@ export const Header = ({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 10, scale: 0.95 }}
                   className={cn(
-                    "fixed lg:absolute top-20 lg:top-full right-4 lg:right-0 mt-2 w-[calc(100vw-2rem)] lg:w-[22rem] max-h-[80vh] rounded-xl border shadow-2xl z-[60] overflow-hidden flex flex-col transition-colors",
-                    theme === 'dark' ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
+                    "fixed lg:absolute top-20 lg:top-full right-4 lg:right-0 mt-4 w-[calc(100vw-2rem)] lg:w-[24rem] max-h-[80vh] rounded-2xl border shadow-[0_10px_40px_rgba(0,0,0,0.5)] z-[60] overflow-hidden flex flex-col transition-colors glass-panel",
+                    "bg-slate-950/90 border-white/10 backdrop-blur-2xl"
                   )}
                 >
                   {/* Header */}
@@ -289,15 +289,15 @@ export const Header = ({
             )}
           </AnimatePresence>
         </div>
-        <div className={cn("h-8 w-px mx-1 lg:mx-2", theme === 'dark' ? "bg-slate-800" : "bg-slate-200")}></div>
+        <div className="h-8 w-px mx-1 lg:mx-3 bg-white/10"></div>
         <div className="flex items-center gap-2">
-          <div className={cn("flex items-center gap-1.5 px-2 py-1 rounded-lg border transition-colors", theme === 'dark' ? "bg-slate-900 border-slate-800" : "bg-slate-100 border-slate-200")}>
-            <Globe size={14} className="text-blue-500" />
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Global SOC</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 shadow-inner">
+            <Globe size={14} className="text-[var(--color-brand-cyan)] drop-shadow-[0_0_5px_rgba(0,240,255,0.8)]" />
+            <span className="text-[10px] font-bold text-[var(--color-brand-cyan)] uppercase tracking-widest">Global SOC</span>
           </div>
-          <div className={cn("flex items-center gap-1.5 px-2 py-1 rounded-lg border transition-colors", theme === 'dark' ? "bg-slate-900 border-slate-800" : "bg-slate-100 border-slate-200")}>
-            <Zap size={14} className="text-amber-500" />
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">AI Active</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 shadow-inner">
+            <Zap size={14} className="text-amber-400 drop-shadow-[0_0_5px_rgba(251,191,36,0.8)]" />
+            <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">AI Active</span>
           </div>
         </div>
       </div>

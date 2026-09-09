@@ -1,4 +1,4 @@
-namespace VeriChainIDS.API.Models;
+namespace TrustIDS.API.Models;
 
 public enum UserRole
 {

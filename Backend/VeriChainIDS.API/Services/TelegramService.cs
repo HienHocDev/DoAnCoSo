@@ -1,9 +1,9 @@
 using System.Net;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Services;
+namespace TrustIDS.API.Services;
 
 public interface ITelegramService
 {
@@ -25,7 +25,7 @@ public class TelegramService : ITelegramService
     private readonly IConfiguration _configuration;
     private readonly ILogger<TelegramService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
 
     private static readonly string[] SeverityOrder = { "Low", "Medium", "High", "Critical" };
 
@@ -33,7 +33,7 @@ public class TelegramService : ITelegramService
         IConfiguration configuration,
         ILogger<TelegramService> logger,
         IHttpClientFactory httpClientFactory,
-        VeriChainIDSDbContext db)
+        TrustIDSDbContext db)
     {
         _configuration = configuration;
         _logger = logger;
@@ -214,10 +214,10 @@ public class TelegramService : ITelegramService
 
             var summary = digestMode switch
             {
-                "hourly" => $"<b>VeriChainIDS Hourly Digest</b>\n{DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC\n",
-                "daily" => $"<b>VeriChainIDS Daily Digest</b>\n{DateTime.UtcNow:yyyy-MM-dd} UTC\n",
-                "weekly" => $"<b>VeriChainIDS Weekly Digest</b>\nW/c {DateTime.UtcNow:yyyy-MM-dd} UTC\n",
-                _ => $"<b>VeriChainIDS Alert Digest</b>\n{DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC\n"
+                "hourly" => $"<b>TrustIDS Hourly Digest</b>\n{DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC\n",
+                "daily" => $"<b>TrustIDS Daily Digest</b>\n{DateTime.UtcNow:yyyy-MM-dd} UTC\n",
+                "weekly" => $"<b>TrustIDS Weekly Digest</b>\nW/c {DateTime.UtcNow:yyyy-MM-dd} UTC\n",
+                _ => $"<b>TrustIDS Alert Digest</b>\n{DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC\n"
             };
 
             var body = new List<string> { summary };
@@ -405,7 +405,7 @@ public class TelegramService : ITelegramService
 
         var lines = new List<string>
         {
-            $"<b>{severityIcon} VeriChainIDS Alert</b>",
+            $"<b>{severityIcon} TrustIDS Alert</b>",
             $"<b>Type:</b> {Encode(alert.AlertType)}",
             $"<b>Title:</b> {Encode(alert.Title)}",
             $"<b>Severity:</b> {Encode(alert.Severity)}",
@@ -451,7 +451,7 @@ public class TelegramService : ITelegramService
         var endpoint = $"https://api.telegram.org/bot{botToken}/sendMessage";
 
         var message = $"""
-            ⚪ <b>VeriChainIDS — IP Added to Whitelist</b>
+            ⚪ <b>TrustIDS — IP Added to Whitelist</b>
 
             🛡️ <b>IP:</b> <code>{ipAddress}</code>
             👤 <b>Added by:</b> {Encode(userName)}

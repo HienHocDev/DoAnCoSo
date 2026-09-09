@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Mail;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Services;
+namespace TrustIDS.API.Services;
 
 public interface IEmailService
 {
@@ -107,8 +107,8 @@ public class EmailService : IEmailService
     return client;
 }
 
-    private string GetFromEmail() => _configuration["ConnectionStrings:EmailConfig:FromEmail"] ?? "noreply@verichainids.vn";
-    private string GetFromName() => _configuration["ConnectionStrings:EmailConfig:FromName"] ?? "VeriChainIDS SOC";
+    private string GetFromEmail() => _configuration["ConnectionStrings:EmailConfig:FromEmail"] ?? "noreply@TrustIDS.vn";
+    private string GetFromName() => _configuration["ConnectionStrings:EmailConfig:FromName"] ?? "TrustIDS SOC";
 
 
     public async Task SendAlertEmailAsync(Guid tenantId, string toEmail, Alert alert, Server? server)
@@ -189,7 +189,7 @@ public class EmailService : IEmailService
             <a href='#' class='action-btn'>XEM CHI TIẾT →</a>
         </div>
         <div class='footer'>
-            VeriChainIDS SOC Platform | Email tự động - Vui lòng không reply
+            TrustIDS SOC Platform | Email tự động - Vui lòng không reply
         </div>
     </div>
 </body>
@@ -265,7 +265,7 @@ public class EmailService : IEmailService
             <p><strong>Độ ưu tiên:</strong> {ticket.Priority}</p>
             <p><strong>Thao tác:</strong> {action}</p>
         </div>
-        <div class='footer'>VeriChainIDS SOC Platform</div>
+        <div class='footer'>TrustIDS SOC Platform</div>
     </div>
 </body>
 </html>";
@@ -312,7 +312,7 @@ public class EmailService : IEmailService
 <body style='font-family: Arial, sans-serif; background: #0f172a; color: #f1f5f9; padding: 40px;'>
     <div style='max-width: 600px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 32px;'>
         <h1 style='color: #10b981;'>🎉 Chào mừng {companyName}!</h1>
-        <p>Bạn đã đăng ký thành công gói <strong>{planName}</strong> trên VeriChainIDS SOC Platform.</p>
+        <p>Bạn đã đăng ký thành công gói <strong>{planName}</strong> trên TrustIDS SOC Platform.</p>
         <p>Hệ thống của bạn đã sẵn sàng bảo vệ 24/7.</p>
         <a href='#' style='display: inline-block; background: #10b981; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none;'>ĐĂNG NHẬP NGAY</a>
     </div>
@@ -322,7 +322,7 @@ public class EmailService : IEmailService
             var msg = new MailMessage
             {
                 From = new MailAddress(GetFromEmail(), GetFromName()),
-                Subject = $"🎉 Chào mừng {companyName} đến với VeriChainIDS SOC!",
+                Subject = $"🎉 Chào mừng {companyName} đến với TrustIDS SOC!",
                 Body = body,
                 IsBodyHtml = true
             };
@@ -424,7 +424,7 @@ public class EmailService : IEmailService
         </div>
         <div class='content'>
             <p>Xin chào <strong>{fullName}</strong>,</p>
-            <p>Tài khoản của bạn đã được tạo trên <strong>VeriChainIDS SOC Platform</strong>.</p>
+            <p>Tài khoản của bạn đã được tạo trên <strong>TrustIDS SOC Platform</strong>.</p>
             <div class='info-box'>
                 <div class='info-row'>
                     <div class='info-label'>Họ tên</div>
@@ -447,7 +447,7 @@ public class EmailService : IEmailService
             <a href='#' style='display: inline-block; background: #3b82f6; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 8px;'>ĐĂNG NHẬP NGAY</a>
         </div>
         <div class='footer'>
-            VeriChainIDS SOC Platform | Email tự động - Vui lòng không reply
+            TrustIDS SOC Platform | Email tự động - Vui lòng không reply
         </div>
     </div>
 </body>
@@ -456,7 +456,7 @@ public class EmailService : IEmailService
             var msg = new MailMessage
             {
                 From = new MailAddress(GetFromEmail(), GetFromName()),
-                Subject = $"👤 Tài khoản VeriChainIDS SOC của bạn đã được tạo",
+                Subject = $"👤 Tài khoản TrustIDS SOC của bạn đã được tạo",
                 Body = body,
                 IsBodyHtml = true
             };
@@ -504,14 +504,14 @@ public class EmailService : IEmailService
         </div>
         <div class='content'>
             <p>Xin chào <strong>{fullName}</strong>,</p>
-            <p>Mật khẩu tài khoản VeriChainIDS SOC của bạn đã được thay đổi thành công.</p>
+            <p>Mật khẩu tài khoản TrustIDS SOC của bạn đã được thay đổi thành công.</p>
             <div class='warning'>
                 <p style='margin: 0;'>⚠️ Nếu bạn <strong>không thực hiện</strong> thay đổi này, vui lòng liên hệ quản trị viên ngay lập tức!</p>
             </div>
             <p>Thời gian: <strong>{DateTime.UtcNow:dd/MM/yyyy HH:mm} UTC</strong></p>
         </div>
         <div class='footer'>
-            VeriChainIDS SOC Platform | Email tự động - Vui lòng không reply
+            TrustIDS SOC Platform | Email tự động - Vui lòng không reply
         </div>
     </div>
 </body>
@@ -592,7 +592,7 @@ public class EmailService : IEmailService
             <a href='#' style='display: inline-block; background: #8b5cf6; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 8px;'>XEM CHI TIẾT</a>
         </div>
         <div class='footer'>
-            VeriChainIDS SOC Platform | Email tự động - Vui lòng không reply
+            TrustIDS SOC Platform | Email tự động - Vui lòng không reply
         </div>
     </div>
 </body>

@@ -7,7 +7,7 @@ Chạy script này để test:
 
 import time
 import threading
-from agent_core import VeriChainIDSAgentV3
+from agent_core import TrustIDSAgentV3
 
 
 def mock_notification(title: str, body: str):
@@ -24,7 +24,7 @@ def test_invalid_api_key():
     print("🧪 TEST: API Key không hợp lệ\n")
     
     # Tạo agent với API key giả
-    agent = VeriChainIDSAgentV3(
+    agent = TrustIDSAgentV3(
         api_key="sk_test_invalid_key_12345",
         server_url="http://localhost:5000",
         interval=5,

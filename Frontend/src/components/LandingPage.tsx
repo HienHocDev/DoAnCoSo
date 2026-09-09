@@ -19,7 +19,7 @@ const Particle = ({ dark }: { dark: boolean; [key: string]: any }) => {
     <span className="absolute rounded-full pointer-events-none" style={{
       width: size, height: size,
       left: `${left}%`, bottom: '-8px',
-      background: dark ? 'rgba(99,102,241,0.55)' : 'rgba(59,130,246,0.4)',
+      background: dark ? 'rgba(0, 240, 255, 0.4)' : 'rgba(13, 240, 163, 0.4)',
       animation: `lpFloat ${dur}s ${delay}s infinite linear`,
     }} />
   );
@@ -51,7 +51,7 @@ const Counter = ({ target, suffix = '' }: { target: number; suffix?: string }) =
 const GlowDot = ({ color = 'bg-blue-500' }: { color?: string }) => (
   <span className="relative flex h-3 w-3">
     <span className={cn('animate-ping absolute inline-flex h-full w-full rounded-full opacity-75', color)} />
-    <span className={cn('relative inline-flex rounded-full h-3 w-3', color)} />
+    <span className={cn('relative inline-flex rounded-full h-3 w-3 shadow-[0_0_10px]', color)} />
   </span>
 );
 
@@ -75,12 +75,9 @@ const StarSVG = ({ size, color }: { size: number; color: string }) => (
 );
 
 const STAR_COLORS = [
-  'rgba(148,163,184,0.7)',   // slate
-  'rgba(99,102,241,0.6)',    // indigo
-  'rgba(59,130,246,0.6)',    // blue
-  'rgba(52,211,153,0.5)',    // emerald
-  'rgba(167,139,250,0.6)',   // violet
-  'rgba(255,255,255,0.5)',   // white
+  'rgba(0, 240, 255, 0.6)',  // Cyan
+  'rgba(13, 240, 163, 0.6)', // Teal/Mint
+  'rgba(255, 255, 255, 0.5)',
 ];
 
 const FallingStars = () => (
@@ -181,7 +178,7 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
   })();
 
   return (
-    <div className={cn("min-h-screen transition-colors duration-300 relative", theme === 'dark' ? "bg-[#020617] text-slate-200" : "bg-slate-50 text-slate-800")}>
+    <div className="min-h-screen text-slate-200 relative bg-transparent overflow-hidden">
       {/* Global keyframes + background effects */}
       <style>{`
         @keyframes lpFloat {
@@ -234,7 +231,7 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
         @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
 
         .lp-gradient-text {
-          background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 40%, #34d399 70%, #60a5fa 100%);
+          background: linear-gradient(135deg, #00f0ff 0%, #0df0a3 40%, #00f0ff 70%, #0df0a3 100%);
           background-size: 300% 300%;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -247,11 +244,11 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
         }
         .lp-card-hover:hover {
           transform: translateY(-6px);
-          box-shadow: 0 20px 40px rgba(59,130,246,0.15);
+          box-shadow: 0 20px 40px rgba(0,240,255,0.15);
         }
         /* Dot grid pattern */
         .lp-dot-grid {
-          background-image: radial-gradient(circle, rgba(99,102,241,0.15) 1px, transparent 1px);
+          background-image: radial-gradient(circle, rgba(0,240,255,0.15) 1px, transparent 1px);
           background-size: 32px 32px;
           animation: lpGridFade 8s ease-in-out infinite;
         }
@@ -276,7 +273,7 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
           style={{
             width: 600, height: 600,
             top: '-10%', left: '-10%',
-            background: 'radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(0,240,255,0.12) 0%, transparent 70%)',
             animation: 'lpOrb1 18s ease-in-out infinite',
             filter: 'blur(40px)',
           }} />
@@ -286,7 +283,7 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
           style={{
             width: 500, height: 500,
             top: '5%', right: '-8%',
-            background: 'radial-gradient(circle, rgba(59,130,246,0.10) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(13,240,163,0.10) 0%, transparent 70%)',
             animation: 'lpOrb2 22s ease-in-out infinite',
             filter: 'blur(50px)',
           }} />
@@ -296,7 +293,7 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
           style={{
             width: 700, height: 400,
             top: '40%', left: '25%',
-            background: 'radial-gradient(ellipse, rgba(52,211,153,0.06) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse, rgba(0,240,255,0.06) 0%, transparent 70%)',
             animation: 'lpOrb3 25s ease-in-out infinite',
             filter: 'blur(60px)',
           }} />
@@ -306,7 +303,7 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
           style={{
             width: 500, height: 500,
             bottom: '10%', right: '15%',
-            background: 'radial-gradient(circle, rgba(167,139,250,0.08) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(13,240,163,0.08) 0%, transparent 70%)',
             animation: 'lpOrb1 20s ease-in-out infinite reverse',
             filter: 'blur(45px)',
           }} />
@@ -314,24 +311,24 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
         {/* Horizontal glow line — removed */}
       </div>
       {/* Landing Navbar */}
-      <nav className={cn("fixed top-0 w-full z-50 backdrop-blur-md border-b transition-colors", theme === 'dark' ? "bg-[#020617]/80 border-slate-800" : "bg-white/80 border-slate-200")}>
+      <nav className="fixed top-0 w-full z-50 glass-panel border-x-0 border-t-0 rounded-none">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="bg-blue-600 p-2 rounded-lg">
-              <Shield className="text-white" size={24} />
+            <div className="bg-[var(--color-brand-cyan)]/20 p-2 rounded-lg border border-[var(--color-brand-cyan)]/50 shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+              <Shield className="text-[var(--color-brand-cyan)] drop-shadow-[0_0_5px_rgba(0,240,255,0.8)]" size={24} />
             </div>
-            <span className={cn("text-xl font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>VeriChainIDS</span>
+            <span className="text-xl font-bold text-white tracking-widest drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">TrustIDS</span>
           </div>
           <div className="flex items-center gap-6">
             <button 
               onClick={() => setLanguage(language === 'en' ? 'vi' : 'en')}
-              className="text-sm font-bold hover:text-blue-500 transition-colors"
+              className="text-sm font-bold text-slate-300 hover:text-[var(--color-brand-cyan)] transition-colors drop-shadow-md"
             >
               {language === 'en' ? 'VI' : 'EN'}
             </button>
             <button 
               onClick={() => setShowAuth(true)}
-              className="text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-lg transition-all shadow-lg shadow-blue-600/20"
+              className="text-sm font-bold bg-[var(--color-brand-cyan)]/20 hover:bg-[var(--color-brand-cyan)]/30 text-[var(--color-brand-cyan)] border border-[var(--color-brand-cyan)]/50 px-6 py-2.5 rounded-xl transition-all shadow-[0_0_15px_rgba(0,240,255,0.3)]"
             >
               {t.login}
             </button>
@@ -347,8 +344,8 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
         </div>
 
         {/* Background glow blobs */}
-        <div className="absolute top-20 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute top-40 right-1/4 w-80 h-80 bg-purple-600/10 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute top-20 left-1/4 w-96 h-96 bg-[var(--color-brand-cyan)]/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute top-40 right-1/4 w-80 h-80 bg-[var(--color-brand-purple)]/10 rounded-full blur-[100px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
@@ -357,31 +354,31 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.1 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-400 text-sm font-semibold mb-8"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--color-brand-cyan)]/30 bg-[var(--color-brand-cyan)]/10 text-[var(--color-brand-cyan)] text-sm font-bold mb-8 shadow-[0_0_15px_rgba(0,240,255,0.2)]"
             >
-              <GlowDot color="bg-green-400" />
+              <GlowDot color="bg-[var(--color-brand-purple)]" />
               SOC Platform đang hoạt động · 99.99% uptime
             </motion.div>
 
             <h1 className="text-5xl lg:text-7xl font-bold tracking-tight mb-6 lp-gradient-text">
               {t.landingTitle}
             </h1>
-            <p className="text-xl text-slate-500 max-w-3xl mx-auto mb-10">{t.landingSub}</p>
+            <p className="text-xl text-[var(--color-brand-cyan)] opacity-70 max-w-3xl mx-auto mb-10 font-mono">{t.landingSub}</p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => setShowAuth(true)}
-                className="relative w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white text-lg font-bold px-10 py-4 rounded-xl transition-all shadow-xl shadow-blue-600/30 overflow-hidden group"
+                className="relative w-full sm:w-auto bg-[var(--color-brand-cyan)]/20 hover:bg-[var(--color-brand-cyan)]/30 border border-[var(--color-brand-cyan)] text-[var(--color-brand-cyan)] text-lg font-bold px-10 py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(0,240,255,0.3)] overflow-hidden group"
               >
-                <span className="relative z-10">{t.getStarted}</span>
+                <span className="relative z-10 drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]">{t.getStarted}</span>
                 {/* Shimmer */}
-                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-[var(--color-brand-cyan)]/20 to-transparent" />
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.03 }}
-                className={cn("w-full sm:w-auto border text-lg font-bold px-10 py-4 rounded-xl transition-all", theme === 'dark' ? "border-slate-700 hover:bg-slate-900 hover:border-slate-600" : "border-slate-200 hover:bg-slate-100")}
+                className="w-full sm:w-auto bg-white/5 border border-white/10 text-white hover:bg-white/10 text-lg font-bold px-10 py-4 rounded-xl transition-all"
               >
                 {t.learnMore}
               </motion.button>
@@ -398,49 +395,51 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
             {/* Pulse rings */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
               {[1, 2, 3].map(i => (
-                <div key={i} className="absolute inset-0 rounded-full border border-blue-500/20"
+                <div key={i} className="absolute inset-0 rounded-full border border-[var(--color-brand-cyan)]/20 shadow-[0_0_15px_rgba(0,240,255,0.2)_inset]"
                   style={{ animation: `lpPulseRing 3s ${i * 0.8}s ease-out infinite` }} />
               ))}
             </div>
 
-            <div className={cn("rounded-2xl border p-2 shadow-2xl overflow-hidden", theme === 'dark' ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
+            <div className="glass-card p-2 shadow-[0_0_50px_rgba(0,240,255,0.15)] relative z-10">
               {/* Scanline effect */}
               <div className="relative overflow-hidden rounded-xl">
                 <img
                   src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=1200&h=600"
                   alt="Security Operations Center"
-                  className="rounded-xl w-full object-cover"
+                  className="rounded-xl w-full object-cover opacity-80 mix-blend-screen"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(to bottom, transparent 40%, rgba(2,6,23,0.6))', borderRadius: 12 }} />
+                  style={{ background: 'linear-gradient(to bottom, transparent 40%, rgba(1,3,5,0.8))', borderRadius: 12 }} />
+                {/* Cyber overlay */}
+                <div className="absolute inset-0 pointer-events-none bg-[var(--color-brand-cyan)]/5 mix-blend-overlay" />
               </div>
             </div>
-            <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-blue-600/20 blur-[120px] rounded-full" />
+            <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[var(--color-brand-cyan)]/20 blur-[120px] rounded-full" />
           </motion.div>
         </div>
       </section>
 
       {/* Trusted By Section */}
-      <section className="py-12 border-y border-slate-800/30 overflow-hidden relative z-10">
+      <section className="py-12 border-y border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden relative z-10">
         <FallingStars />
         <div className="max-w-7xl mx-auto px-6">
-          <p className="text-center text-sm font-bold text-slate-500 uppercase tracking-widest mb-8">{t.trustedBy}</p>
+          <p className="text-center text-sm font-bold text-[var(--color-brand-cyan)] uppercase tracking-widest mb-8 opacity-80">{t.trustedBy}</p>
           {/* Marquee */}
           <div className="relative flex overflow-hidden">
             <div className="flex gap-16 animate-[marquee_20s_linear_infinite] whitespace-nowrap">
               {['Microsoft', 'Amazon', 'Google', 'Netflix', 'Tesla', 'Cisco', 'IBM', 'Oracle'].map(b => (
-                <span key={b} className="text-2xl font-black text-slate-500 hover:text-blue-400 transition-colors cursor-default">{b}</span>
+                <span key={b} className="text-2xl font-black text-slate-500 hover:text-[var(--color-brand-cyan)] transition-colors cursor-default drop-shadow-sm hover:drop-shadow-[0_0_10px_rgba(0,240,255,0.5)]">{b}</span>
               ))}
             </div>
             <div className="flex gap-16 animate-[marquee_20s_linear_infinite] whitespace-nowrap ml-16" aria-hidden>
               {['Microsoft', 'Amazon', 'Google', 'Netflix', 'Tesla', 'Cisco', 'IBM', 'Oracle'].map(b => (
-                <span key={b} className="text-2xl font-black text-slate-500 hover:text-blue-400 transition-colors cursor-default">{b}</span>
+                <span key={b} className="text-2xl font-black text-slate-500 hover:text-[var(--color-brand-cyan)] transition-colors cursor-default drop-shadow-sm hover:drop-shadow-[0_0_10px_rgba(0,240,255,0.5)]">{b}</span>
               ))}
             </div>
             {/* Fade edges */}
-            <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-slate-950 to-transparent pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-slate-950 to-transparent pointer-events-none" />
+            <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-[var(--color-brand-darker)] to-transparent pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-[var(--color-brand-darker)] to-transparent pointer-events-none" />
           </div>
         </div>
         <style>{`@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }`}</style>
@@ -452,14 +451,14 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
         {/* Section glow */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] rounded-full"
-            style={{ background: 'radial-gradient(ellipse, rgba(59,130,246,0.06) 0%, transparent 70%)', filter: 'blur(40px)' }} />
+            style={{ background: 'radial-gradient(ellipse, rgba(0,240,255,0.06) 0%, transparent 70%)', filter: 'blur(40px)' }} />
         </div>
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { icon: Activity, title: t.feature1Title, desc: t.feature1Desc, color: 'text-blue-500' },
-              { icon: Bot, title: t.feature2Title, desc: t.feature2Desc, color: 'text-emerald-500' },
-              { icon: Zap, title: t.feature3Title, desc: t.feature3Desc, color: 'text-amber-500' }
+              { icon: Activity, title: t.feature1Title, desc: t.feature1Desc, color: 'text-[var(--color-brand-cyan)]' },
+              { icon: Bot, title: t.feature2Title, desc: t.feature2Desc, color: 'text-[var(--color-brand-purple)]' },
+              { icon: Zap, title: t.feature3Title, desc: t.feature3Desc, color: 'text-amber-400' }
             ].map((feature, i) => (
               <motion.div 
                 key={i}
@@ -467,13 +466,13 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className={cn("p-8 rounded-2xl border transition-all lp-card-hover", theme === 'dark' ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200 shadow-sm")}
+                className="glass-card p-8 transition-all lp-card-hover group"
               >
-                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-6", feature.color === 'text-blue-500' ? 'bg-blue-500/10' : feature.color === 'text-emerald-500' ? 'bg-emerald-500/10' : 'bg-amber-500/10')}>
-                  <feature.icon className={cn(feature.color)} size={28} />
+                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(0,0,0,0.5)] border border-white/10", feature.color === 'text-[var(--color-brand-cyan)]' ? 'bg-[var(--color-brand-cyan)]/10' : feature.color === 'text-[var(--color-brand-purple)]' ? 'bg-[var(--color-brand-purple)]/10' : 'bg-amber-500/10')}>
+                  <feature.icon className={cn(feature.color, "drop-shadow-[0_0_8px_rgba(255,255,255,0.5)] group-hover:scale-110 transition-transform")} size={28} />
                 </div>
-                <h3 className={cn("text-xl font-bold mb-4", theme === 'dark' ? "text-white" : "text-slate-900")}>{feature.title}</h3>
-                <p className="text-slate-500 leading-relaxed">{feature.desc}</p>
+                <h3 className="text-2xl font-bold mb-4 text-white tracking-wide">{feature.title}</h3>
+                <p className="text-slate-400 leading-relaxed font-mono text-sm">{feature.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -486,16 +485,16 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
         {/* Diagonal glow line */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-px"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.2), transparent)' }} />
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(0,240,255,0.4), transparent)' }} />
           <div className="absolute bottom-0 left-0 w-full h-px"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(52,211,153,0.15), transparent)' }} />
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(13,240,163,0.3), transparent)' }} />
           <div className="absolute top-1/2 right-0 w-[400px] h-[400px] rounded-full -translate-y-1/2"
-            style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.07) 0%, transparent 70%)', filter: 'blur(50px)' }} />
+            style={{ background: 'radial-gradient(circle, rgba(0,240,255,0.07) 0%, transparent 70%)', filter: 'blur(50px)' }} />
         </div>
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-20">
-            <h2 className={cn("text-3xl lg:text-5xl font-bold mb-6", theme === 'dark' ? "text-white" : "text-slate-900")}>{t.solutionsTitle}</h2>
-            <p className="text-xl text-slate-500 max-w-2xl mx-auto">{t.solutionsSub}</p>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-white tracking-wide drop-shadow-md">{t.solutionsTitle}</h2>
+            <p className="text-xl text-[var(--color-brand-cyan)] opacity-70 font-mono max-w-2xl mx-auto">{t.solutionsSub}</p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="space-y-12">
@@ -510,14 +509,14 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="flex gap-6"
+                  className="flex gap-6 group"
                 >
-                  <div className="bg-blue-600/10 p-4 rounded-2xl h-fit">
-                    <sol.icon className="text-blue-500" size={32} />
+                  <div className="bg-[var(--color-brand-cyan)]/10 border border-[var(--color-brand-cyan)]/30 p-4 rounded-2xl h-fit shadow-[0_0_15px_rgba(0,240,255,0.1)] group-hover:shadow-[0_0_20px_rgba(0,240,255,0.3)] transition-all">
+                    <sol.icon className="text-[var(--color-brand-cyan)] drop-shadow-[0_0_5px_rgba(0,240,255,0.8)] group-hover:scale-110 transition-transform" size={32} />
                   </div>
                   <div>
-                    <h3 className={cn("text-xl font-bold mb-2", theme === 'dark' ? "text-white" : "text-slate-900")}>{sol.title}</h3>
-                    <p className="text-slate-500 leading-relaxed">{sol.desc}</p>
+                    <h3 className="text-2xl font-bold mb-2 text-white">{sol.title}</h3>
+                    <p className="text-slate-400 font-mono text-sm leading-relaxed">{sol.desc}</p>
                   </div>
                 </motion.div>
               ))}
@@ -526,16 +525,17 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="relative"
+              className="relative glass-card p-2"
             >
               <img 
                 src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80&w=800&h=600" 
                 alt="Security Solutions" 
-                className="rounded-3xl shadow-2xl border border-slate-800/50"
+                className="rounded-xl shadow-2xl opacity-80 mix-blend-screen"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute -bottom-6 -right-6 bg-blue-600 p-8 rounded-3xl shadow-xl hidden md:block">
-                <Lock className="text-white" size={48} />
+              <div className="absolute inset-0 bg-gradient-to-tr from-[var(--color-brand-cyan)]/10 to-transparent pointer-events-none rounded-xl" />
+              <div className="absolute -bottom-6 -right-6 bg-[var(--color-brand-purple)]/20 backdrop-blur-md border border-[var(--color-brand-purple)]/50 p-8 rounded-3xl shadow-[0_0_30px_rgba(13,240,163,0.3)] hidden md:block">
+                <Lock className="text-[var(--color-brand-purple)] drop-shadow-[0_0_10px_rgba(13,240,163,0.8)]" size={48} />
               </div>
             </motion.div>
           </div>
@@ -543,19 +543,19 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
       </section>
 
       {/* How to Use Section */}
-      <section className="py-20 px-6 relative z-10">
+      <section className="py-20 px-6 relative z-10 bg-white/5 border-y border-white/10 backdrop-blur-sm">
         <FallingStars />
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className={cn("text-3xl lg:text-4xl font-bold mb-4", theme === 'dark' ? "text-white" : "text-slate-900")}>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-4 text-white drop-shadow-md">
               {t.howToUse}
             </h2>
-            <div className="w-20 h-1.5 bg-blue-600 mx-auto rounded-full" />
+            <div className="w-20 h-1.5 bg-[var(--color-brand-cyan)] mx-auto rounded-full shadow-[0_0_10px_rgba(0,240,255,0.8)]" />
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
             {/* Connection Line (Desktop) */}
-            <div className={cn("hidden md:block absolute top-8 left-0 w-full h-0.5 -z-10", theme === 'dark' ? "bg-slate-800" : "bg-slate-200")} />
+            <div className="hidden md:block absolute top-8 left-0 w-full h-0.5 -z-10 bg-gradient-to-r from-transparent via-[var(--color-brand-cyan)]/30 to-transparent" />
             
             {[
               { step: "01", title: t.step1Title, desc: t.step1Desc, icon: User },
@@ -568,23 +568,16 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.2 }}
-                className="flex flex-col items-center text-center"
+                className="flex flex-col items-center text-center group"
               >
-                <div className={cn(
-                  "w-16 h-16 rounded-full flex items-center justify-center mb-6 border-4 relative z-10 transition-colors",
-                  theme === 'dark' ? "bg-slate-900 border-slate-800 text-blue-400" : "bg-white border-slate-100 text-blue-600 shadow-lg"
-                )}>
-                  <item.icon size={28} />
-                  <span className={cn(
-                    "absolute -top-2 -right-2 text-white text-[10px] font-bold w-6 h-6 rounded-full flex items-center justify-center border-2",
-                    "bg-blue-600",
-                    theme === 'dark' ? "border-slate-900" : "border-white"
-                  )}>
+                <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6 border border-[var(--color-brand-cyan)]/50 bg-[var(--color-brand-cyan)]/10 text-[var(--color-brand-cyan)] relative z-10 transition-all shadow-[0_0_15px_rgba(0,240,255,0.2)] group-hover:shadow-[0_0_25px_rgba(0,240,255,0.5)] backdrop-blur-md">
+                  <item.icon size={28} className="drop-shadow-[0_0_5px_rgba(0,240,255,0.8)]" />
+                  <span className="absolute -top-2 -right-2 text-white text-[10px] font-bold w-6 h-6 rounded-full flex items-center justify-center border border-[var(--color-brand-purple)]/50 bg-[var(--color-brand-purple)]/20 backdrop-blur-md shadow-[0_0_10px_rgba(13,240,163,0.5)]">
                     {item.step}
                   </span>
                 </div>
-                <h3 className={cn("text-lg font-bold mb-2", theme === 'dark' ? "text-white" : "text-slate-900")}>{item.title}</h3>
-                <p className="text-sm text-slate-500 max-w-[200px]">{item.desc}</p>
+                <h3 className="text-xl font-bold mb-2 text-white">{item.title}</h3>
+                <p className="text-sm font-mono text-slate-400 max-w-[200px]">{item.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -592,13 +585,13 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
       </section>
 
       {/* Pricing Section — 3 gói tĩnh */}
-      <section className={cn('py-24 px-6 relative z-10', theme === 'dark' ? 'bg-slate-950/50' : 'bg-slate-100/50')}>
+      <section className="py-24 px-6 relative z-10">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className={cn('text-3xl lg:text-5xl font-bold mb-4', theme === 'dark' ? 'text-white' : 'text-slate-900')}>
+            <h2 className="text-4xl lg:text-5xl font-bold mb-4 text-white drop-shadow-md">
               {t.pricingTitle}
             </h2>
-            <p className="text-xl text-slate-500 max-w-2xl mx-auto">{t.pricingSub}</p>
+            <p className="text-xl text-[var(--color-brand-cyan)] opacity-70 font-mono max-w-2xl mx-auto">{t.pricingSub}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
             {landingPlans.map((plan, i) => (
@@ -614,19 +607,19 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
                   transition: { type: 'spring', stiffness: 300, damping: 20 },
                 }}
                 className={cn(
-                  'p-8 rounded-3xl border relative flex flex-col cursor-pointer',
+                  'p-8 rounded-3xl relative flex flex-col cursor-pointer glass-card',
                   plan.popular
-                    ? 'bg-blue-600 border-blue-500 text-white shadow-2xl shadow-blue-600/20 scale-105 z-10'
-                    : theme === 'dark' ? 'bg-slate-900 border-slate-800 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10' : 'bg-white border-slate-200 shadow-sm hover:border-blue-300 hover:shadow-xl hover:shadow-blue-100'
+                    ? 'border-[var(--color-brand-cyan)] shadow-[0_0_30px_rgba(0,240,255,0.2)] scale-105 z-10'
+                    : 'border-white/10 hover:border-[var(--color-brand-cyan)]/50 hover:shadow-[0_0_20px_rgba(0,240,255,0.1)]'
                 )}
               >
                 {plan.popular && (
-                  <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-900 text-xs font-black px-4 py-1 rounded-full uppercase tracking-widest whitespace-nowrap">
+                  <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-[var(--color-brand-cyan)]/20 border border-[var(--color-brand-cyan)]/50 text-[var(--color-brand-cyan)] text-xs font-black px-4 py-1 rounded-full uppercase tracking-widest whitespace-nowrap shadow-[0_0_15px_rgba(0,240,255,0.3)] backdrop-blur-md">
                     ★ Phổ biến nhất
                   </span>
                 )}
-                <h3 className="text-xl font-bold mb-2">{plan.name}</h3>
-                <div className="flex items-baseline gap-1 mb-8">
+                <h3 className="text-2xl font-bold mb-2 text-white">{plan.name}</h3>
+                <div className="flex items-baseline gap-1 mb-8 text-[var(--color-brand-purple)] drop-shadow-[0_0_8px_rgba(13,240,163,0.5)]">
                   {plan.isEnterprise ? (
                     <span className="text-4xl font-black">Custom</span>
                   ) : plan.priceNum === 0 ? (
@@ -634,14 +627,14 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
                   ) : (
                     <>
                       <span className="text-4xl font-black">{plan.priceNum.toLocaleString('vi-VN')}</span>
-                      <span className="text-sm opacity-70 ml-1">{t.vnd}/{plan.billingPeriod === 'yearly' ? 'năm' : 'tháng'}</span>
+                      <span className="text-sm opacity-70 ml-1 font-mono">{t.vnd}/{plan.billingPeriod === 'yearly' ? 'năm' : 'tháng'}</span>
                     </>
                   )}
                 </div>
                 <ul className="space-y-3 mb-10 flex-1">
                   {plan.features.map((feat: string, j: number) => (
-                    <li key={j} className="flex items-center gap-3 text-sm font-medium">
-                      <Check size={16} className={plan.popular ? 'text-white' : 'text-blue-500'} />
+                    <li key={j} className="flex items-center gap-3 text-sm font-bold text-slate-300">
+                      <Check size={16} className="text-[var(--color-brand-cyan)] drop-shadow-[0_0_5px_rgba(0,240,255,0.8)]" />
                       {feat}
                     </li>
                   ))}
@@ -649,8 +642,10 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
                 <button
                   onClick={() => setShowAuth(true)}
                   className={cn(
-                    'w-full py-4 rounded-xl font-bold transition-all',
-                    plan.popular ? 'bg-white text-blue-600 hover:bg-slate-100' : 'bg-blue-600 text-white hover:bg-blue-500'
+                    'w-full py-4 rounded-xl font-bold transition-all shadow-lg',
+                    plan.popular 
+                      ? 'bg-[var(--color-brand-cyan)]/20 hover:bg-[var(--color-brand-cyan)]/30 border border-[var(--color-brand-cyan)] text-[var(--color-brand-cyan)] shadow-[0_0_15px_rgba(0,240,255,0.2)]' 
+                      : 'bg-white/5 border border-white/10 text-white hover:bg-white/10'
                   )}
                 >
                   {t.getStarted}
@@ -676,11 +671,12 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.15 }}
+                className="glass-card p-8 border-t-4 border-t-[var(--color-brand-cyan)]"
               >
-                <h2 className={cn("text-4xl lg:text-5xl font-bold mb-2 lp-gradient-text", theme === 'dark' ? "" : "")}>
+                <h2 className="text-5xl lg:text-6xl font-bold mb-4 lp-gradient-text drop-shadow-[0_0_15px_rgba(0,240,255,0.4)]">
                   {stat.display ?? <Counter target={stat.target} suffix={stat.suffix} />}
                 </h2>
-                <p className="text-slate-500 font-medium">{stat.label}</p>
+                <p className="text-[var(--color-brand-cyan)] font-mono font-bold tracking-widest uppercase">{stat.label}</p>
               </motion.div>
             ))}
           </div>
@@ -688,18 +684,18 @@ export const LandingPage = ({ theme, language, setLanguage, setShowAuth, setAuth
       </section>
 
       {/* Footer */}
-      <footer className={cn("py-12 px-6 border-t transition-colors relative z-10", theme === 'dark' ? "border-slate-800" : "border-slate-200")}>
+      <footer className="py-12 px-6 border-t border-white/10 bg-black/40 backdrop-blur-md relative z-10">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="flex items-center gap-3">
-            <div className="bg-blue-600 p-2 rounded-lg">
-              <Shield className="text-white" size={24} />
+            <div className="bg-[var(--color-brand-cyan)]/20 p-2 rounded-lg border border-[var(--color-brand-cyan)]/50 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
+              <Shield className="text-[var(--color-brand-cyan)] drop-shadow-[0_0_5px_rgba(0,240,255,0.8)]" size={24} />
             </div>
-            <span className={cn("text-xl font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>VeriChainIDS SOC</span>
+            <span className="text-xl font-bold text-white tracking-widest">TrustIDS SOC</span>
           </div>
-          <p className="text-slate-500 text-sm">© 2026 VeriChainIDS Security. All rights reserved.</p>
+          <p className="text-slate-500 font-mono text-xs">© 2026 TrustIDS Security. All rights reserved.</p>
           <div className="flex gap-6">
-            <button className="text-slate-500 hover:text-blue-500 transition-colors">Privacy Policy</button>
-            <button className="text-slate-500 hover:text-blue-500 transition-colors">Terms of Service</button>
+            <button className="text-slate-400 font-bold hover:text-[var(--color-brand-cyan)] transition-colors text-sm">Privacy Policy</button>
+            <button className="text-slate-400 font-bold hover:text-[var(--color-brand-cyan)] transition-colors text-sm">Terms of Service</button>
           </div>
         </div>
       </footer>

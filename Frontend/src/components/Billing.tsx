@@ -1,69 +1,35 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  CheckCircle2, XCircle, CreditCard, Star, Zap, Shield, 
-  Server, Users, BarChart3, Crown, ArrowRight, Gift,
-  ChevronDown, ChevronUp, Download, RefreshCw, Check
-} from 'lucide-react';
+import { CheckCircle2, XCircle, CreditCard, Star, Zap, Shield, Server, Users, BarChart3, Crown, ArrowRight, ChevronDown, ChevronUp, RefreshCw, Check, Percent } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
 import { Theme } from '../types';
 import { PricingPlansApi } from '../services/api';
 import { parsePrice } from './PricingManagement';
 
 interface PlanLimits {
-  servers: number | 'unlimited';
-  users: number | 'unlimited';
-  storage: string;
-  bandwidth: string;
-  apiCalls: number | 'unlimited';
-  dailyAlerts: number | 'unlimited';
-  retention: string;
-  concurrentConnections: number;
+  servers: number | 'unlimited'; users: number | 'unlimited'; storage: string;
+  bandwidth: string; apiCalls: number | 'unlimited'; dailyAlerts: number | 'unlimited';
+  retention: string; concurrentConnections: number;
 }
-
 interface PlanCapabilities {
-  realTimeMonitoring: boolean;
-  threatIntelligence: boolean;
-  autoResponse: boolean;
-  customRules: boolean;
-  whiteLabel: boolean;
-  prioritySupport: boolean;
-  sla: string;
-  backupFrequency: string;
-  teamManagement: boolean;
-  auditLogs: boolean;
-  apiAccess: boolean;
-  sso: boolean;
-  customIntegrations: boolean;
-  dedicatedSupport: boolean;
-  slaCredits: boolean;
+  realTimeMonitoring: boolean; threatIntelligence: boolean; autoResponse: boolean;
+  customRules: boolean; whiteLabel: boolean; prioritySupport: boolean; sla: string;
+  backupFrequency: string; teamManagement: boolean; auditLogs: boolean; apiAccess: boolean;
+  sso: boolean; customIntegrations: boolean; dedicatedSupport: boolean; slaCredits: boolean;
 }
-
 interface Plan {
-  id: string;
-  name: string;
-  description?: string;
-  price: string;
-  originalPrice?: string;
-  billingPeriod: string;
-  isActive: boolean;
-  isPopular: boolean;
-  isEnterprise: boolean;
-  isTrial: boolean;
-  features: string[];
-  limits: PlanLimits;
-  capabilities: PlanCapabilities;
+  id: string; name: string; description?: string; price: string; originalPrice?: string;
+  billingPeriod: string; isActive: boolean; isPopular: boolean; isEnterprise: boolean;
+  isTrial: boolean; features: string[]; limits: PlanLimits; capabilities: PlanCapabilities;
 }
 
 interface BillingProps {
-  theme: Theme;
-  t: any;
-  plans: Plan[];
-  /** Khi mở tab Billing lần đầu (chưa vào Quản lý giá), tải gói từ API và đồng bộ lên App */
-  setPlans?: (plans: Plan[]) => void;
-  currentPlanName?: string;
-  onSelectPlan?: (plan: Plan) => void;
-  onNavigateToPricing?: () => void;
+  theme: Theme; t: any; plans: Plan[]; setPlans?: (plans: Plan[]) => void;
+  currentPlanName?: string; onSelectPlan?: (plan: Plan) => void; onNavigateToPricing?: () => void;
 }
+
+const containerVariants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } };
+const itemVariants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
 
 export const Billing = ({ theme, t, plans, setPlans, currentPlanName, onSelectPlan, onNavigateToPricing }: BillingProps) => {
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
@@ -74,371 +40,209 @@ export const Billing = ({ theme, t, plans, setPlans, currentPlanName, onSelectPl
 
   useEffect(() => {
     if (!setPlans || plans.length > 0) return;
-    let cancelled = false;
-    setPlansLoading(true);
+    let cancelled = false; setPlansLoading(true);
     (async () => {
-      try {
-        const res = await PricingPlansApi.getAll();
-        if (!cancelled && res.success && res.data?.length) {
-          setPlans(res.data as Plan[]);
-        }
-      } finally {
-        if (!cancelled) setPlansLoading(false);
-      }
+      try { const res = await PricingPlansApi.getAll(); if (!cancelled && res.success && res.data?.length) setPlans(res.data as Plan[]); } 
+      finally { if (!cancelled) setPlansLoading(false); }
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [plans.length, setPlans]);
 
   const handleSelectPlan = async (plan: Plan) => {
     if (loading) return;
-    
-    setSelectedPlan(plan.id);
-    setLoading(true);
-
+    setSelectedPlan(plan.id); setLoading(true);
     try {
-      if (onSelectPlan) {
-        // Truyền plan với billingPeriod đã được override theo lựa chọn của user
-        onSelectPlan({ ...plan, billingPeriod: billingCycle });
-      } else {
-        alert(`Đang chuyển đến trang thanh toán cho gói "${plan.name}"...`);
-      }
-    } catch (error) {
-      console.error('Payment error:', error);
-      alert('Có lỗi xảy ra. Vui lòng thử lại.');
-    } finally {
-      setLoading(false);
-      setSelectedPlan(null);
-    }
+      if (onSelectPlan) onSelectPlan({ ...plan, billingPeriod: billingCycle });
+      else alert(`Đang chuyển đến trang thanh toán cho gói "${plan.name}"...`);
+    } catch (error) { alert('Có lỗi xảy ra. Vui lòng thử lại.'); } 
+    finally { setLoading(false); setSelectedPlan(null); }
   };
 
-  // Filter active plans only
   const activePlans = plans.filter(p => p.isActive !== false);
 
   if (plansLoading && activePlans.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[320px] gap-4">
         <RefreshCw className={cn('h-10 w-10 animate-spin', theme === 'dark' ? 'text-blue-400' : 'text-blue-600')} />
-        <p className={cn('text-sm font-medium', theme === 'dark' ? 'text-slate-300' : 'text-slate-600')}>
-          Đang tải danh sách gói dịch vụ…
-        </p>
+        <p className={cn('text-[10px] font-black uppercase tracking-widest', theme === 'dark' ? 'text-slate-400' : 'text-slate-600')}>Đang tải danh sách gói...</p>
       </div>
     );
   }
 
   if (!plansLoading && activePlans.length === 0) {
     return (
-      <div className={cn('rounded-2xl border p-8 text-center', theme === 'dark' ? 'border-slate-800 bg-slate-900/40' : 'border-slate-200 bg-slate-50')}>
-        <p className={cn('text-sm', theme === 'dark' ? 'text-slate-400' : 'text-slate-600')}>
-          Chưa có gói dịch vụ nào hoặc không tải được dữ liệu. Vui lòng thử lại sau hoặc kiểm tra kết nối API.
-        </p>
+      <div className={cn('glass-panel rounded-3xl border p-12 text-center', theme === 'dark' ? 'border-white/5' : 'border-slate-200')}>
+        <p className={cn('text-sm font-bold', theme === 'dark' ? 'text-slate-400' : 'text-slate-600')}>Chưa có gói dịch vụ nào hoặc không tải được dữ liệu.</p>
       </div>
     );
   }
 
-  // Yearly discount calculation
   const getYearlyPrice = (monthlyPrice: string) => {
     const price = parsePrice(monthlyPrice);
-    const yearlyPrice = price * 12 * 0.8; // 20% discount
-    return yearlyPrice.toLocaleString();
+    return (price * 12 * 0.8).toLocaleString();
   };
 
   return (
-    <div className="space-y-8">
+    <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-10 relative">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-blue-500/10 rounded-full blur-[120px] pointer-events-none -z-10" />
+
       {/* Header */}
-      <div className="text-center space-y-3">
-        <h2 className={cn("text-3xl font-black tracking-tight", theme === 'dark' ? "text-white" : "text-slate-900")}>
-          Chọn gói dịch vụ
+      <motion.div variants={itemVariants} className="text-center space-y-5">
+        <h2 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 drop-shadow-[0_0_15px_rgba(96,165,250,0.3)] tracking-tight">
+          Nâng Tầm An Ninh Doanh Nghiệp
         </h2>
-        <p className="text-slate-400 max-w-xl mx-auto">
-          Giải pháp SOC (Security Operations Center) cho doanh nghiệp mọi quy mô
+        <p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base font-medium">
+          Giải pháp TrustIDS cho mọi quy mô doanh nghiệp. Chọn gói dịch vụ phù hợp để bảo vệ tài sản số của bạn.
         </p>
         
-        {/* Billing Cycle Toggle */}
-        <div className="flex items-center justify-center gap-4 mt-6">
-          <button
-            onClick={() => setBillingCycle('monthly')}
-            className={cn(
-              "px-6 py-2 rounded-xl font-bold text-sm transition-all",
-              billingCycle === 'monthly'
-                ? "bg-blue-600 text-white"
-                : theme === 'dark' ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-600"
-            )}
-          >
+        {/* Toggle */}
+        <div className="inline-flex items-center p-1.5 rounded-2xl bg-black/40 border border-white/5 shadow-inner mt-8">
+          <button onClick={() => setBillingCycle('monthly')}
+            className={cn("px-8 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all", billingCycle === 'monthly' ? "bg-blue-600 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]" : "text-slate-400 hover:text-white")}>
             Hàng tháng
           </button>
-          <button
-            onClick={() => setBillingCycle('yearly')}
-            className={cn(
-              "relative px-6 py-2 rounded-xl font-bold text-sm transition-all",
-              billingCycle === 'yearly'
-                ? "bg-blue-600 text-white"
-                : theme === 'dark' ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-600"
-            )}
-          >
+          <button onClick={() => setBillingCycle('yearly')}
+            className={cn("relative px-8 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all", billingCycle === 'yearly' ? "bg-blue-600 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]" : "text-slate-400 hover:text-white")}>
             Hàng năm
-            <span className="absolute -top-2 -right-2 bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-              -20%
+            <span className="absolute -top-3 -right-3 flex items-center justify-center bg-green-500 text-white text-[10px] font-black px-2 py-1 rounded-lg border border-green-400 shadow-[0_0_10px_rgba(34,197,94,0.5)]">
+              -20% <Percent size={10} className="ml-0.5" />
             </span>
           </button>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Plans Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Grid */}
+      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
         {activePlans.map((plan) => {
           const displayPrice = billingCycle === 'yearly' ? getYearlyPrice(plan.price) : plan.price;
           const isCurrentPlan = currentPlanName === plan.name;
           const isSelected = selectedPlan === plan.id;
-
           return (
-            <div
-              key={plan.id}
-              className={cn(
-                "relative rounded-2xl border overflow-hidden transition-all duration-300",
-                plan.isPopular
-                  ? "border-blue-500 shadow-xl shadow-blue-500/20 lg:scale-105 z-10"
-                  : isCurrentPlan
-                    ? "border-green-500 shadow-lg shadow-green-500/20"
-                    : theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200",
-                isSelected && "ring-2 ring-blue-500 ring-offset-2"
-              )}
-            >
-              {/* Popular Badge */}
-              {plan.isPopular && (
-                <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white text-center py-2 text-xs font-bold flex items-center justify-center gap-2">
-                  <Star size={12} className="fill-current" /> PHỔ BIẾN NHẤT
-                </div>
-              )}
+            <div key={plan.id} className={cn("glass-panel relative rounded-3xl border transition-all duration-300 flex flex-col",
+                plan.isPopular ? "border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.2)] lg:scale-105 z-10"
+                  : isCurrentPlan ? "border-emerald-500/50 shadow-[0_0_30px_rgba(16,185,129,0.2)]"
+                  : "border-white/5",
+                isSelected && "ring-2 ring-blue-500/50 ring-offset-2 ring-offset-slate-900"
+              )}>
+              
+              {plan.isPopular && <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center py-2 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 rounded-t-3xl"><Star size={12} className="fill-current" /> Phổ biến nhất</div>}
+              {isCurrentPlan && <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-emerald-600 to-green-600 text-white text-center py-2 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 rounded-t-3xl"><CheckCircle2 size={12} /> Gói hiện tại</div>}
+              {plan.isTrial && !isCurrentPlan && <div className="absolute top-0 left-0 right-0 bg-amber-600 text-white text-center py-2 text-[10px] font-black uppercase tracking-widest rounded-t-3xl">Dùng thử 14 ngày</div>}
 
-              {/* Current Plan Badge */}
-              {isCurrentPlan && (
-                <div className="bg-green-600 text-white text-center py-2 text-xs font-bold flex items-center justify-center gap-2">
-                  <CheckCircle2 size={12} /> GÓI HIỆN TẠI
-                </div>
-              )}
-
-              {/* Trial Badge */}
-              {plan.isTrial && !isCurrentPlan && (
-                <div className="bg-amber-600 text-white text-center py-2 text-xs font-bold">
-                  DÙNG THỬ
-                </div>
-              )}
-
-              <div className="p-6">
-                {/* Header */}
-                <div className="flex items-center gap-3 mb-4">
-                  <div className={cn(
-                    "w-12 h-12 rounded-xl flex items-center justify-center",
-                    plan.isEnterprise ? "bg-purple-600/20" : plan.isPopular ? "bg-blue-600/20" : theme === 'dark' ? "bg-slate-800" : "bg-slate-100"
+              <div className={cn("p-8 flex-1 flex flex-col", (plan.isPopular || isCurrentPlan || plan.isTrial) ? "pt-12" : "")}>
+                <div className="flex items-center gap-4 mb-6">
+                  <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shadow-inner border border-white/10",
+                    plan.isEnterprise ? "bg-purple-500/20 text-purple-400" : plan.isPopular ? "bg-blue-500/20 text-blue-400" : "bg-white/5 text-slate-300"
                   )}>
-                    {plan.isEnterprise ? (
-                      <Crown size={24} className="text-purple-400" />
-                    ) : plan.isPopular ? (
-                      <Zap size={24} className="text-blue-400" />
-                    ) : (
-                      <CreditCard size={24} className="text-slate-400" />
-                    )}
+                    {plan.isEnterprise ? <Crown size={28} /> : plan.isPopular ? <Zap size={28} /> : <CreditCard size={28} />}
                   </div>
                   <div>
-                    <h3 className={cn("text-lg font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-                      {plan.name}
-                    </h3>
-                    <p className="text-xs text-slate-400 capitalize">{plan.billingPeriod}</p>
+                    <h3 className="text-xl font-black text-white">{plan.name}</h3>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{plan.billingPeriod}</p>
                   </div>
                 </div>
 
-                {/* Pricing */}
-                <div className="mb-6">
-                  <div className="flex items-baseline gap-2">
-                    <span className={cn("text-3xl font-black", theme === 'dark' ? "text-white" : "text-slate-900")}>
-                      {parsePrice(displayPrice).toLocaleString()}
-                    </span>
-                    <span className="text-slate-400 text-sm">VND</span>
+                <div className="mb-8 flex-1">
+                  <div className="flex items-baseline gap-2 mb-2">
+                    <span className="text-4xl font-black text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">{parsePrice(displayPrice).toLocaleString()}</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">VND</span>
                   </div>
-                  {billingCycle === 'yearly' && (
-                    <p className="text-xs text-slate-400 mt-1">
-                      {parsePrice(plan.price).toLocaleString()}đ x 12 tháng = {parsePrice(displayPrice).toLocaleString()}đ
-                    </p>
-                  )}
-                  {plan.originalPrice && parsePrice(plan.originalPrice) > parsePrice(plan.price) && (
-                    <p className="text-sm text-slate-400 line-through mt-1">
-                      {parsePrice(plan.originalPrice).toLocaleString()}đ
-                    </p>
-                  )}
+                  {billingCycle === 'yearly' && <p className="text-xs text-emerald-400 font-bold mb-1">{parsePrice(plan.price).toLocaleString()}đ x 12 tháng</p>}
+                  {plan.originalPrice && parsePrice(plan.originalPrice) > parsePrice(plan.price) && <p className="text-sm text-slate-500 line-through font-bold">{parsePrice(plan.originalPrice).toLocaleString()}đ</p>}
                 </div>
 
-                {/* Quick Limits */}
-                <div className="grid grid-cols-2 gap-2 mb-4">
-                  <div className={cn("p-3 rounded-lg", theme === 'dark' ? "bg-slate-800/50" : "bg-slate-50")}>
-                    <div className="flex items-center gap-1 mb-1">
-                      <Server size={12} className="text-slate-500" />
-                      <p className="text-[10px] text-slate-400 uppercase">Servers</p>
+                <div className="grid grid-cols-2 gap-3 mb-6">
+                  {[
+                    { icon: <Server size={14} />, label: 'Servers', val: plan.limits?.servers || '1' },
+                    { icon: <Users size={14} />, label: 'Users', val: plan.limits?.users || '1' },
+                    { icon: <BarChart3 size={14} />, label: 'Storage', val: plan.limits?.storage || '1 GB' },
+                    { icon: <Shield size={14} />, label: 'SLA', val: plan.capabilities?.sla || '99%' }
+                  ].map((it, idx) => (
+                    <div key={idx} className="bg-black/40 rounded-xl p-3 border border-white/5 shadow-inner">
+                      <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
+                        {it.icon} <span className="text-[9px] font-black uppercase tracking-widest">{it.label}</span>
+                      </div>
+                      <p className="font-black text-white text-sm">{it.val}</p>
                     </div>
-                    <p className={cn("font-bold text-sm", theme === 'dark' ? "text-white" : "text-slate-900")}>
-                      {plan.limits?.servers || '1'}
-                    </p>
-                  </div>
-                  <div className={cn("p-3 rounded-lg", theme === 'dark' ? "bg-slate-800/50" : "bg-slate-50")}>
-                    <div className="flex items-center gap-1 mb-1">
-                      <Users size={12} className="text-slate-500" />
-                      <p className="text-[10px] text-slate-400 uppercase">Users</p>
-                    </div>
-                    <p className={cn("font-bold text-sm", theme === 'dark' ? "text-white" : "text-slate-900")}>
-                      {plan.limits?.users || '1'}
-                    </p>
-                  </div>
-                  <div className={cn("p-3 rounded-lg", theme === 'dark' ? "bg-slate-800/50" : "bg-slate-50")}>
-                    <div className="flex items-center gap-1 mb-1">
-                      <BarChart3 size={12} className="text-slate-500" />
-                      <p className="text-[10px] text-slate-400 uppercase">Storage</p>
-                    </div>
-                    <p className={cn("font-bold text-sm", theme === 'dark' ? "text-white" : "text-slate-900")}>
-                      {plan.limits?.storage || '1 GB'}
-                    </p>
-                  </div>
-                  <div className={cn("p-3 rounded-lg", theme === 'dark' ? "bg-slate-800/50" : "bg-slate-50")}>
-                    <div className="flex items-center gap-1 mb-1">
-                      <Shield size={12} className="text-slate-500" />
-                      <p className="text-[10px] text-slate-400 uppercase">SLA</p>
-                    </div>
-                    <p className={cn("font-bold text-sm", theme === 'dark' ? "text-white" : "text-slate-900")}>
-                      {plan.capabilities?.sla || '99%'}
-                    </p>
-                  </div>
+                  ))}
                 </div>
 
-                {/* Expand Details */}
-                <button
-                  onClick={() => setExpandedPlan(expandedPlan === plan.id ? null : plan.id)}
-                  className={cn(
-                    "w-full py-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all",
-                    theme === 'dark' ? "bg-slate-800 hover:bg-slate-700 text-slate-400" : "bg-slate-100 hover:bg-slate-200 text-slate-600"
-                  )}
-                >
-                  {expandedPlan === plan.id ? (
-                    <><ChevronUp size={14} /> Thu gọn</>
-                  ) : (
-                    <><ChevronDown size={14} /> Xem chi tiết</>
-                  )}
+                <button onClick={() => setExpandedPlan(expandedPlan === plan.id ? null : plan.id)} className="w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2 border border-white/5 mb-6">
+                  {expandedPlan === plan.id ? <><ChevronUp size={14} /> Thu gọn tính năng</> : <><ChevronDown size={14} /> Mở rộng tính năng</>}
                 </button>
 
-                {expandedPlan === plan.id && (
-                  <div className="mt-4 pt-4 border-t border-slate-700/50 space-y-2">
-                    {/* Capabilities */}
-                    {plan.capabilities && (
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase mb-2">Tính năng</p>
+                <AnimatePresence>
+                  {expandedPlan === plan.id && plan.capabilities && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden mb-6">
+                      <div className="pt-4 border-t border-white/10 space-y-3">
                         {[
-                          { key: 'realTimeMonitoring', label: 'Real-time Monitoring' },
-                          { key: 'threatIntelligence', label: 'Threat Intelligence' },
-                          { key: 'autoResponse', label: 'Auto Response' },
-                          { key: 'customRules', label: 'Custom Rules' },
-                          { key: 'whiteLabel', label: 'White Label' },
-                          { key: 'prioritySupport', label: 'Priority Support' },
-                          { key: 'apiAccess', label: 'API Access' },
-                          { key: 'sso', label: 'SSO' },
-                        ].map(item => (
-                          <div key={item.key} className="flex items-center gap-2 text-xs">
-                            {plan.capabilities[item.key as keyof PlanCapabilities] ? (
-                              <CheckCircle2 size={12} className="text-green-400" />
-                            ) : (
-                              <XCircle size={12} className="text-slate-600" />
-                            )}
-                            <span className={cn(
-                              plan.capabilities[item.key as keyof PlanCapabilities] ? "text-slate-300" : "text-slate-500"
-                            )}>
-                              {item.label}
-                            </span>
-                          </div>
-                        ))}
+                          { key: 'realTimeMonitoring', label: 'Real-time Monitoring' }, { key: 'threatIntelligence', label: 'Threat Intelligence' },
+                          { key: 'autoResponse', label: 'Auto Response' }, { key: 'customRules', label: 'Custom Rules' },
+                          { key: 'whiteLabel', label: 'White Label' }, { key: 'prioritySupport', label: 'Priority Support' },
+                          { key: 'apiAccess', label: 'API Access' }, { key: 'sso', label: 'SSO' },
+                        ].map(item => {
+                          const hasFeature = plan.capabilities[item.key as keyof PlanCapabilities];
+                          return (
+                            <div key={item.key} className="flex items-center gap-3">
+                              <div className={cn("w-5 h-5 rounded-full flex items-center justify-center border", hasFeature ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-400" : "bg-white/5 border-white/10 text-slate-600")}>
+                                {hasFeature ? <Check size={12} strokeWidth={3} /> : <XCircle size={12} />}
+                              </div>
+                              <span className={cn("text-xs font-bold", hasFeature ? "text-slate-300" : "text-slate-600")}>{item.label}</span>
+                            </div>
+                          );
+                        })}
                       </div>
-                    )}
-                  </div>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                {/* CTA Button */}
-                <button
-                  onClick={() => handleSelectPlan(plan)}
-                  disabled={loading || isCurrentPlan}
-                  className={cn(
-                    "w-full mt-4 py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2",
-                    isCurrentPlan
-                      ? "bg-green-600/20 text-green-400 cursor-default"
-                      : plan.isPopular
-                        ? "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30"
-                        : "bg-slate-800 hover:bg-slate-700 text-white",
-                    loading && isSelected && "opacity-50 cursor-wait"
-                  )}
-                >
-                  {loading && isSelected ? (
-                    <RefreshCw size={16} className="animate-spin" />
-                  ) : isCurrentPlan ? (
-                    <>
-                      <Check size={16} /> Đang sử dụng
-                    </>
-                  ) : (
-                    <>
-                      {plan.isEnterprise ? 'Liên hệ' : 'Chọn gói này'}
-                      <ArrowRight size={16} />
-                    </>
-                  )}
+                <button onClick={() => handleSelectPlan(plan)} disabled={loading || isCurrentPlan}
+                  className={cn("w-full py-3.5 rounded-xl font-black text-sm uppercase tracking-widest transition-all flex items-center justify-center gap-2 mt-auto",
+                    isCurrentPlan ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-default"
+                      : plan.isPopular ? "bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_15px_rgba(59,130,246,0.4)]"
+                      : "bg-white/10 hover:bg-white/20 text-white border border-white/5",
+                    loading && isSelected && "opacity-50"
+                  )}>
+                  {loading && isSelected ? <RefreshCw size={16} className="animate-spin" /> : isCurrentPlan ? <><Check size={16} /> Đang sử dụng</> : <>{plan.isEnterprise ? 'Liên hệ' : 'Đăng Ký Ngay'} <ArrowRight size={16} /></>}
                 </button>
               </div>
             </div>
           );
         })}
-      </div>
+      </motion.div>
 
-      {/* Compare All Plans Link */}
       {onNavigateToPricing && (
-        <div className="text-center">
-          <button
-            onClick={onNavigateToPricing}
-            className="text-blue-400 hover:text-blue-300 text-sm font-medium underline"
-          >
-            Xem so sánh chi tiết tất cả các gói
+        <motion.div variants={itemVariants} className="text-center">
+          <button onClick={onNavigateToPricing} className="text-blue-400 hover:text-blue-300 text-xs font-black uppercase tracking-widest underline underline-offset-4 decoration-blue-500/30 transition-colors">
+            Xem so sánh chi tiết tính năng
           </button>
-        </div>
+        </motion.div>
       )}
 
       {/* Trust Badges */}
-      <div className={cn(
-        "mt-12 border rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6",
-        theme === 'dark' ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"
-      )}>
-        <div className="flex items-center gap-4">
-          <div className={cn(
-            "w-12 h-12 rounded-xl flex items-center justify-center",
-            theme === 'dark' ? "bg-slate-800" : "bg-slate-100"
-          )}>
-            <Shield size={24} className="text-green-400" />
+      <motion.div variants={itemVariants} className="max-w-4xl mx-auto glass-panel rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-8 border border-white/5">
+        <div className="flex items-center gap-5">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+            <Shield size={32} className="text-emerald-400 drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
           </div>
           <div>
-            <h4 className={cn("font-bold", theme === 'dark' ? "text-white" : "text-slate-900")}>
-              Thanh toán an toàn & bảo mật
-            </h4>
-            <p className="text-xs text-slate-400">Mã hóa 256-bit, hỗ trợ VNPay, chuyển khoản</p>
+            <h4 className="font-black text-white text-lg">Thanh toán An Toàn Tuyệt Đối</h4>
+            <p className="text-xs text-slate-400 font-medium mt-1">Mã hóa 256-bit, hỗ trợ VNPay, thẻ tín dụng và chuyển khoản</p>
           </div>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-sm text-slate-400">
-            <CheckCircle2 size={16} className="text-green-400" />
-            Kích hoạt tức thì
-          </div>
-          <div className="flex items-center gap-2 text-sm text-slate-400">
-            <CheckCircle2 size={16} className="text-green-400" />
-            Hủy bất kỳ lúc
-          </div>
-          <div className="flex items-center gap-2 text-sm text-slate-400">
-            <CheckCircle2 size={16} className="text-green-400" />
-            Hoàn tiền 30 ngày
-          </div>
+        <div className="flex flex-col gap-3">
+          {[
+            { text: 'Kích hoạt ngay lập tức' },
+            { text: 'Nâng cấp/hủy bất kỳ lúc nào' },
+            { text: 'Hoàn tiền trong 30 ngày' }
+          ].map((b, i) => (
+            <div key={i} className="flex items-center gap-3 text-sm text-slate-300 font-bold">
+              <CheckCircle2 size={18} className="text-emerald-400" /> {b.text}
+            </div>
+          ))}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 

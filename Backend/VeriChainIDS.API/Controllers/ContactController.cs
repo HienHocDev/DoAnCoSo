@@ -1,21 +1,21 @@
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/contact")]
 public class ContactController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly ILogger<ContactController> _logger;
 
-    public ContactController(VeriChainIDSDbContext db, ILogger<ContactController> logger)
+    public ContactController(TrustIDSDbContext db, ILogger<ContactController> logger)
     {
         _db = db;
         _logger = logger;

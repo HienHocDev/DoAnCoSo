@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VeriChainIDS AI Engine v3 — "PRO" Edition
+TrustIDS AI Engine v3 — "PRO" Edition
 
 Ghộp tinh hoa từ 2 engine:
   ✅ v1: MITRE ATT&CK 20 attacks, local auto-block (netsh/iptables), rich descriptions
@@ -82,7 +82,7 @@ MAX_LOGS_FOR_FEATURES = int(os.getenv("MAX_LOGS_FOR_FEATURES", "1000"))
 LOGGING_FORMAT = "%(asctime)s [%(levelname)s] AI-PRO - %(message)s"
 
 # Log rotation: 5 MB/file, giữ 5 file
-_log_dir = os.path.join(os.environ.get("LOCALAPPDATA", "."), "VeriChainIDS", "logs")
+_log_dir = os.path.join(os.environ.get("LOCALAPPDATA", "."), "TrustIDS", "logs")
 os.makedirs(_log_dir, exist_ok=True)
 
 _file_handler = logging.handlers.RotatingFileHandler(
@@ -1323,7 +1323,7 @@ class AutoBlockEngine:
         self.session.headers.update({
             "X-API-Key": api_key,
             "Content-Type": "application/json",
-            "User-Agent": "VeriChainIDS-AI-Engine-v3/3.0",
+            "User-Agent": "TrustIDS-AI-Engine-v3/3.0",
         })
         self._blocked: dict[str, datetime] = {}
         self._lock = threading.Lock()
@@ -1371,7 +1371,7 @@ class AutoBlockEngine:
 
     def _block_local(self, ip: str, reason: str) -> bool:
         if "windows" in self._platform:
-            rule_name = f"VeriChainIDS_AI_v3_{ip.replace('.', '_')}"
+            rule_name = f"TrustIDS_AI_v3_{ip.replace('.', '_')}"
             cmd = [
                 "netsh", "advfirewall", "firewall", "add", "rule",
                 f"name={rule_name}", "dir=in", "action=block",
@@ -1488,7 +1488,7 @@ class AIEngineV3Service:
         self.session.headers.update({
             "X-API-Key": api_key,
             "Content-Type": "application/json",
-            "User-Agent": "VeriChainIDS-AI-Engine-v3/3.0",
+            "User-Agent": "TrustIDS-AI-Engine-v3/3.0",
         })
 
         self._running = False
@@ -1501,7 +1501,7 @@ class AIEngineV3Service:
     def start(self) -> None:
         self._running = True
         logger.info("=" * 65)
-        logger.info(" VeriChainIDS AI Engine v3 — PRO EDITION")
+        logger.info(" TrustIDS AI Engine v3 — PRO EDITION")
         logger.info(" Backend: %s", self.backend_url)
         logger.info(" Interval: %ss | Lookback: %s min | Threshold: %.2f", self.interval, self.lookback, self.threshold)
         logger.info(" Ensemble: ML(45%%) + Drift(35%%) + Pressure(20%%)")
@@ -1728,7 +1728,7 @@ def main() -> None:
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="VeriChainIDS AI Engine v3 — PRO: Ensemble ML + MITRE ATT&CK + Auto-Block",
+        description="TrustIDS AI Engine v3 — PRO: Ensemble ML + MITRE ATT&CK + Auto-Block",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -1749,7 +1749,7 @@ Detection pipeline:
     parser.add_argument("--lookback", "-l", type=int, default=LOOKBACK_MINUTES)
     parser.add_argument("--threshold", "-t", type=float, default=ANOMALY_THRESHOLD)
     parser.add_argument("--block-threshold", type=float, default=AUTO_BLOCK_THRESHOLD)
-    parser.add_argument("--server-id", default=os.getenv("VERICHAINIDS_SERVER_ID", ""))
+    parser.add_argument("--server-id", default=os.getenv("TRUSTIDS_SERVER_ID", ""))
     parser.add_argument("--no-local-block", action="store_true")
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args()

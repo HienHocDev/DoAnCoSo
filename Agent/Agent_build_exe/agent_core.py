@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VeriChainIDS Agent v3 - Core Engine
+TrustIDS Agent v3 - Core Engine
 Khong co circular import, self-contained, build dc voi PyInstaller.
 """
 
@@ -31,9 +31,9 @@ import sys
 
 # ──────────────────────────────────────────────
 #  Logging — file + console output
-#  Log file: %LOCALAPPDATA%\VeriChainIDS\logs\agent.log
+#  Log file: %LOCALAPPDATA%\TrustIDS\logs\agent.log
 # ──────────────────────────────────────────────
-LOG_DIR = os.path.join(os.environ.get("LOCALAPPDATA", "."), "VeriChainIDS", "logs")
+LOG_DIR = os.path.join(os.environ.get("LOCALAPPDATA", "."), "TrustIDS", "logs")
 os.makedirs(LOG_DIR, exist_ok=True)
 
 # Log rotation: 5 MB/file, giữ 5 file, tự động xóa file cũ > 30 ngày
@@ -190,7 +190,7 @@ class HealthServer:
         if platform.system() != "Windows":
             return
         
-        rule_name = "VeriChainIDS_Health_Port"
+        rule_name = "TrustIDS_Health_Port"
         try:
             # Kiểm tra rule đã tồn tại chưa
             check = subprocess.run(
@@ -207,7 +207,7 @@ class HealthServer:
                     "action=allow",
                     "protocol=TCP",
                     f"localport={self._port}",
-                    "description=VeriChainIDS Agent Health Check - Auto-created"
+                    "description=TrustIDS Agent Health Check - Auto-created"
                 ]
                 result = subprocess.run(
                     cmd, capture_output=True, text=True, timeout=10, creationflags=0x08000000
@@ -577,7 +577,7 @@ class IPBlocker:
 
     # ── Firewall (primary) ────────────────────────────────────────
     def _block_local(self, ip: str, reason: str) -> bool:
-        rule = f"VeriChainIDS_Block_{ip.replace('.', '_')}"
+        rule = f"TrustIDS_Block_{ip.replace('.', '_')}"
         cf = 0x08000000 if self._plat == "Windows" else 0
 
         if self._plat == "Windows":
@@ -585,7 +585,7 @@ class IPBlocker:
                 "netsh", "advfirewall", "firewall", "add", "rule",
                 f"name={rule}", "dir=in", "action=block",
                 f"remoteip={ip}", "protocol=any",
-                f"description=VeriChainIDS:{reason[:60]}",
+                f"description=TrustIDS:{reason[:60]}",
             ]
         else:
             cmd = ["iptables", "-A", "INPUT", "-s", ip, "-j", "DROP"]
@@ -597,7 +597,7 @@ class IPBlocker:
             return False
 
     def _unblock_local(self, ip: str) -> bool:
-        rule = f"VeriChainIDS_Block_{ip.replace('.', '_')}"
+        rule = f"TrustIDS_Block_{ip.replace('.', '_')}"
         cf = 0x08000000 if self._plat == "Windows" else 0
         if self._plat == "Windows":
             cmd = ["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rule}"]
@@ -778,7 +778,7 @@ class AttackDetector:
 #  SignalR Hub Listener
 # ──────────────────────────────────────────────
 class AgentHubListener:
-    def __init__(self, server_url: str, server_id: str, api_key: str, blocker: IPBlocker, agent: "VeriChainIDSAgentV3 | None" = None):
+    def __init__(self, server_url: str, server_id: str, api_key: str, blocker: IPBlocker, agent: "TrustIDSAgentV3 | None" = None):
         self.server_url = server_url.rstrip("/")
         self.server_id = server_id
         self.api_key = api_key
@@ -1090,7 +1090,7 @@ class SystemCollector:
         rev_dns = self._reverse_dns(remote_ip)
         peer_cat = self._peer_category(remote_ip, local_ip)
         return {
-            "schema": "verichainids.agent.v3.flow",
+            "schema": "TrustIDS.agent.v3.flow",
             "agentVersion": "3.0-hybrid",
             "hostname": hostname,
             "observedAt": datetime.now(timezone.utc).isoformat(),
@@ -1196,7 +1196,7 @@ class SystemCollector:
 # ──────────────────────────────────────────────
 #  Main Agent
 # ──────────────────────────────────────────────
-class VeriChainIDSAgentV3:
+class TrustIDSAgentV3:
     import winreg
     import sys
     import os
@@ -1204,7 +1204,7 @@ class VeriChainIDSAgentV3:
     # ──────────────────────────────────────────────
 #  Main Agent
 # ──────────────────────────────────────────────
-class VeriChainIDSAgentV3:
+class TrustIDSAgentV3:
     def _add_to_startup(self):
         """Tự động thêm Agent vào khởi động cùng Windows (Registry)"""
         if platform.system() != "Windows":
@@ -1225,7 +1225,7 @@ class VeriChainIDSAgentV3:
 
             key_path = r"Software\Microsoft\Windows\CurrentVersion\Run"
             key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path, 0, winreg.KEY_SET_VALUE)
-            winreg.SetValueEx(key, "VeriChainIDSAgent", 0, winreg.REG_SZ, cmd)
+            winreg.SetValueEx(key, "TrustIDSAgent", 0, winreg.REG_SZ, cmd)
             winreg.CloseKey(key)
             logger.info("[Agent] Da tu dong dang ky Startup thành công.")
         except Exception as e:
@@ -1270,7 +1270,7 @@ class VeriChainIDSAgentV3:
         self.session.headers.update({
             "X-API-Key": api_key,
             "Content-Type": "application/json",
-            "User-Agent": f"VeriChainIDSAgentV3/3.0 ({platform.system()})",
+            "User-Agent": f"TrustIDSAgentV3/3.0 ({platform.system()})",
         })
 
         self._running = False
@@ -1388,7 +1388,7 @@ class VeriChainIDSAgentV3:
     # ── Private ────────────────────────────────
     def _print_start_banner(self) -> None:
         logger.info("=" * 58)
-        logger.info(" VeriChainIDS Agent v3.0 [%s]", datetime.now().strftime("%H:%M:%S"))
+        logger.info(" TrustIDS Agent v3.0 [%s]", datetime.now().strftime("%H:%M:%S"))
         logger.info(" Backend : %s", self.server_url)
         logger.info(" Key     : %s", self.api_key_prefix)
         logger.info(" Mode    : %s", "DEMO" if self.demo_mode else "LIVE")
@@ -1433,7 +1433,7 @@ class VeriChainIDSAgentV3:
         hostname = socket.gethostname()
         local_ip = self._get_local_ip()
 
-        # UUID v5 deterministic: namespace VeriChainIDS (fixed) + hostname + api_key prefix
+        # UUID v5 deterministic: namespace TrustIDS (fixed) + hostname + api_key prefix
         # dùng sha1 rồi lấy 16 bytes đầu cho UUID
         ns = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")  # DNS namespace
         seed = f"{hostname}:{self.api_key[:16]}".encode()
@@ -1699,7 +1699,7 @@ class VeriChainIDSAgentV3:
                             reason = "API Key KHÔNG HỢP LỆ"
                         
                         self._notification_callback(
-                            "VeriChainIDS Agent - Lỗi API Key",
+                            "TrustIDS Agent - Lỗi API Key",
                             f"{reason}\n\n"
                             f"Agent không thể gửi logs lên server.\n\n"
                             f"Vui lòng:\n"

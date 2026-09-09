@@ -1,29 +1,29 @@
 using System.Security.Claims;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Hubs;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
-using VeriChainIDS.API.Services;
+using TrustIDS.API.Data;
+using TrustIDS.API.Hubs;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
+using TrustIDS.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/whitelists")]
 [Authorize]
 public class WhitelistsController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly ILogger<WhitelistsController> _logger;
     private readonly IHubContext<AlertHub, IAlertHub> _alertHub;
     private readonly ITelegramService _telegramService;
     private readonly IServiceScopeFactory _scopeFactory;
 
     public WhitelistsController(
-        VeriChainIDSDbContext db,
+        TrustIDSDbContext db,
         ILogger<WhitelistsController> logger,
         IHubContext<AlertHub, IAlertHub> alertHub,
         ITelegramService telegramService,
@@ -181,7 +181,7 @@ public class WhitelistsController : ControllerBase
         _ = Task.Run(async () =>
         {
             using var scope = _scopeFactory.CreateScope();
-            var dbBg = scope.ServiceProvider.GetRequiredService<VeriChainIDSDbContext>();
+            var dbBg = scope.ServiceProvider.GetRequiredService<TrustIDSDbContext>();
             var telegramServiceBg = scope.ServiceProvider.GetRequiredService<ITelegramService>();
             try
             {

@@ -37,14 +37,14 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='VeriChainIDSAgent',
+    name='TrustIDSAgent',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
     upx_exclude=[],
     runtime_tmpdir=None,
-    console=False,         # Chạy nền (không cửa sổ console); log trong %LOCALAPPDATA%\\VeriChainIDS\\logs
+    console=False,         # Chạy nền (không cửa sổ console); log trong %LOCALAPPDATA%\\TrustIDS\\logs
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

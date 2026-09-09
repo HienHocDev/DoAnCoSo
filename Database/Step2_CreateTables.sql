@@ -3,7 +3,7 @@
 -- Chạy file này SAU Step1_CreateDatabase.sql
 -- ============================================================================
 
-USE [VeriChainIDS];
+USE [TrustIDS];
 GO
 
 SET NOCOUNT ON;
@@ -17,7 +17,7 @@ BEGIN TRY
     BEGIN TRANSACTION;
 
     PRINT '================================================================';
-    PRINT ' VeriChainIDS Database Setup - Step 2';
+    PRINT ' TrustIDS Database Setup - Step 2';
     PRINT ' Started at: ' + CONVERT(VARCHAR(30), GETDATE(), 121);
     PRINT '================================================================';
     PRINT '';
@@ -721,7 +721,7 @@ BEGIN TRY
 
     -- Users
     INSERT [dbo].[Users] ([Id], [TenantId], [Email], [PasswordHash], [FullName], [Role], [IsActive], [CreatedAt], [LastLoginAt], [TwoFactorEnabled], [TwoFactorSecret], [SessionTimeoutEnabled], [SessionTimeoutMinutes], [EmailAlertsEnabled], [TelegramAlertsEnabled], [PushNotificationsEnabled], [TelegramChatId], [AlertSeverityThreshold], [AlertDigestMode], [AvatarUrl]) 
-    VALUES (N'00000000-0000-0000-0000-000000000001', NULL, N'admin@verichainids.vn', N'$2a$11$z3v29KYcBDsFzYtJmXW2f.rZsgTbmZy/uNYTfLYcozlMBQE16POc2', N'Super Administrator', N'SuperAdmin', 1, CAST(N'2026-01-01T00:00:00.0000000' AS DateTime2), CAST(N'2026-04-11T14:35:15.9431937' AS DateTime2), 0, NULL, 0, 30, 1, 0, 1, NULL, N'Medium', N'realtime', NULL);
+    VALUES (N'00000000-0000-0000-0000-000000000001', NULL, N'admin@TrustIDS.vn', N'$2a$11$z3v29KYcBDsFzYtJmXW2f.rZsgTbmZy/uNYTfLYcozlMBQE16POc2', N'Super Administrator', N'SuperAdmin', 1, CAST(N'2026-01-01T00:00:00.0000000' AS DateTime2), CAST(N'2026-04-11T14:35:15.9431937' AS DateTime2), 0, NULL, 0, 30, 1, 0, 1, NULL, N'Medium', N'realtime', NULL);
 
     -- PricingPlans
     INSERT [dbo].[PricingPlans] ([Id], [Name], [Description], [Price], [OriginalPrice], [BillingPeriod], [Servers], [Users], [Storage], [Bandwidth], [ApiCalls], [DailyAlerts], [Retention], [ConcurrentConnections], [RealTimeMonitoring], [ThreatIntelligence], [AutoResponse], [CustomRules], [WhiteLabel], [PrioritySupport], [Sla], [BackupFrequency], [TeamManagement], [AuditLogs], [ApiAccess], [Sso], [CustomIntegrations], [DedicatedSupport], [SlaCredits], [Features], [IsActive], [IsPopular], [IsEnterprise], [IsTrial], [SortOrder], [CreatedAt], [UpdatedAt]) 
@@ -761,7 +761,7 @@ BEGIN TRY
 
     -- EmailLogs
     INSERT [dbo].[EmailLogs] ([Id], [TenantId], [ToEmail], [Subject], [EmailType], [Status], [ErrorMessage], [RelatedEntityId], [RelatedEntityType], [CreatedAt], [SentAt]) 
-    VALUES (N'841185b0-036e-412c-8f3e-19795b828ce4', NULL, N'minhtenbao24@gmail.com', N'Chào mừng đến với VeriChainIDS SOC!', N'Welcome', N'Pending', NULL, NULL, NULL, CAST(N'2026-04-10T18:28:50.5740323' AS DateTime2), NULL);
+    VALUES (N'841185b0-036e-412c-8f3e-19795b828ce4', NULL, N'minhtenbao24@gmail.com', N'Chào mừng đến với TrustIDS SOC!', N'Welcome', N'Pending', NULL, NULL, NULL, CAST(N'2026-04-10T18:28:50.5740323' AS DateTime2), NULL);
 IF NOT EXISTS (SELECT 1 FROM ApiKeys WHERE Name = 'AI Engine Service Key')
 BEGIN
     DECLARE @AiTenantId UNIQUEIDENTIFIER;
@@ -861,7 +861,7 @@ ELSE
 
     PRINT '';
     PRINT '================================================================';
-    PRINT ' SUCCESS! VeriChainIDS database setup completed.';
+    PRINT ' SUCCESS! TrustIDS database setup completed.';
     PRINT ' Finished at: ' + CONVERT(VARCHAR(30), GETDATE(), 121);
     PRINT '================================================================';
     PRINT '';

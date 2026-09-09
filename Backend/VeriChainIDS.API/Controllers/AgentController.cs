@@ -1,10 +1,10 @@
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 /// <summary>
 /// Endpoints dành cho Agent tự đăng ký / lấy thông tin qua API Key.
@@ -13,10 +13,10 @@ namespace VeriChainIDS.API.Controllers;
 [Route("api/agent")]
 public class AgentController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly ILogger<AgentController> _logger;
 
-    public AgentController(VeriChainIDSDbContext db, ILogger<AgentController> logger)
+    public AgentController(TrustIDSDbContext db, ILogger<AgentController> logger)
     {
         _db = db;
         _logger = logger;

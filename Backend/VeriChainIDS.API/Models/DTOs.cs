@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace VeriChainIDS.API.Models.DTOs;
+namespace TrustIDS.API.Models.DTOs;
 
 // ============ AUTH DTOs ============
 public record RegisterRequest(

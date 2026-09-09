@@ -3,7 +3,7 @@
 -- CẢNH BÁO: Đây là dữ liệu lớn, có thể mất thời gian
 -- ============================================================================
 
-USE [VeriChainIDS];
+USE [TrustIDS];
 GO
 
 SET NOCOUNT ON;
@@ -62,7 +62,7 @@ PRINT '';
 PRINT '=== RESET ALL LOGS (TrafficLogs + Alerts + Tickets + Notifications) ===';
 PRINT '';
 
-USE [VeriChainIDS];
+USE [TrustIDS];
 GO
 
 SET NOCOUNT ON;

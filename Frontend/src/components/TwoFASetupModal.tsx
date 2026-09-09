@@ -43,7 +43,7 @@ function resolveOtpUri(d: {
 
   const raw = (d.manualEntryKey ?? d.secret ?? '').replace(/\s+/g, '').toUpperCase();
   if (!raw) return null;
-  return `otpauth://totp/VeriChainIDS?secret=${encodeURIComponent(raw)}&issuer=VeriChainIDS&digits=6&period=30`;
+  return `otpauth://totp/TrustIDS?secret=${encodeURIComponent(raw)}&issuer=TrustIDS&digits=6&period=30`;
 }
 
 /* ─── component ────────────────────────────────────────────────────────────────── */

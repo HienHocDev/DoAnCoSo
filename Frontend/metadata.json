@@ -1,5 +1,5 @@
 {
-  "name": "VeriChainIDS SOC Platform",
+  "name": "TrustIDS SOC Platform",
   "description": "A professional Hybrid-SaaS Security Operations Center (SOC) platform with AI-driven threat detection and automated response.",
   "requestFramePermissions": [
     "geolocation"

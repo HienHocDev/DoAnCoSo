@@ -1,22 +1,22 @@
 using System.Security.Cryptography;
 using System.Text;
-using VeriChainIDS.API.Data;
-using VeriChainIDS.API.Models;
-using VeriChainIDS.API.Models.DTOs;
+using TrustIDS.API.Data;
+using TrustIDS.API.Models;
+using TrustIDS.API.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
-namespace VeriChainIDS.API.Controllers;
+namespace TrustIDS.API.Controllers;
 
 [ApiController]
 [Route("api/logs")]
 public class LogsController : ControllerBase
 {
-    private readonly VeriChainIDSDbContext _db;
+    private readonly TrustIDSDbContext _db;
     private readonly ILogger<LogsController> _logger;
 
-    public LogsController(VeriChainIDSDbContext db, ILogger<LogsController> logger)
+    public LogsController(TrustIDSDbContext db, ILogger<LogsController> logger)
     {
         _db = db;
         _logger = logger;

@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace VeriChainIDS.API.Middlewares;
+namespace TrustIDS.API.Middlewares;
 
 /// <summary>
 /// Middleware chặn temp token (dùng cho 2FA) ở tất cả endpoint ngoại trừ /api/auth/login-2fa

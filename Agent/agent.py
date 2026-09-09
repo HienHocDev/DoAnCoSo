@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VeriChainIDS Agent v3 - Hybrid enterprise sensor
+TrustIDS Agent v3 - Hybrid enterprise sensor
 
 Combines:
 - v2 rich telemetry collection
@@ -35,7 +35,7 @@ logging.basicConfig(
     format=LOGGING_FORMAT,
     handlers=[logging.StreamHandler()],
 )
-logger = logging.getLogger("VeriChainIDSAgentV3")
+logger = logging.getLogger("TrustIDSAgentV3")
 
 DISTRIBUTED_SOURCE_THRESHOLD = int(os.getenv("DISTRIBUTED_SOURCE_THRESHOLD", "12"))
 DISTRIBUTED_REQUEST_THRESHOLD = int(os.getenv("DISTRIBUTED_REQUEST_THRESHOLD", "180"))
@@ -311,8 +311,8 @@ except Exception:
 
         def _block_local(self, ip: str, reason: str) -> bool:
             if self._platform == "Windows":
-                rule_name = f"VeriChainIDS_Block_{ip.replace('.', '_')}"
-                cmd = ["netsh", "advfirewall", "firewall", "add", "rule", f"name={rule_name}", "dir=in", "action=block", f"remoteip={ip}", "protocol=any", f"description=VeriChainIDS:{reason[:60]}"]
+                rule_name = f"TrustIDS_Block_{ip.replace('.', '_')}"
+                cmd = ["netsh", "advfirewall", "firewall", "add", "rule", f"name={rule_name}", "dir=in", "action=block", f"remoteip={ip}", "protocol=any", f"description=TrustIDS:{reason[:60]}"]
             else:
                 cmd = ["iptables", "-A", "INPUT", "-s", ip, "-j", "DROP"]
             try:
@@ -323,7 +323,7 @@ except Exception:
 
         def _unblock_local(self, ip: str) -> bool:
             if self._platform == "Windows":
-                rule_name = f"VeriChainIDS_Block_{ip.replace('.', '_')}"
+                rule_name = f"TrustIDS_Block_{ip.replace('.', '_')}"
                 cmd = ["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rule_name}"]
             else:
                 cmd = ["iptables", "-D", "INPUT", "-s", ip, "-j", "DROP"]
@@ -562,7 +562,7 @@ except Exception:
                 if port
             })
             return {
-                "schema": "verichainids.agent.v3.flow",
+                "schema": "TrustIDS.agent.v3.flow",
                 "agentVersion": "3.0-hybrid",
                 "hostname": hostname,
                 "observedAt": datetime.now(timezone.utc).isoformat(),
@@ -600,7 +600,7 @@ except Exception:
             logs: list[TrafficLogEntry] = []
             for remote_ip, remote_port, local_port, protocol, status_summary, process_names, tags in samples:
                 payload = {
-                    "schema": "verichainids.agent.v3.flow",
+                    "schema": "TrustIDS.agent.v3.flow",
                     "agentVersion": "3.0-hybrid",
                     "hostname": metrics.hostname,
                     "observedAt": datetime.now(timezone.utc).isoformat(),
@@ -685,7 +685,7 @@ except Exception:
                 return "unknown"
 
 
-class VeriChainIDSAgentV3:
+class TrustIDSAgentV3:
     def __init__(
         self,
         api_key: str,
@@ -720,7 +720,7 @@ class VeriChainIDSAgentV3:
             {
                 "X-API-Key": api_key,
                 "Content-Type": "application/json",
-                "User-Agent": f"VeriChainIDSAgentV3/3.0 ({platform.system()})",
+                "User-Agent": f"TrustIDSAgentV3/3.0 ({platform.system()})",
             }
         )
 
@@ -769,7 +769,7 @@ class VeriChainIDSAgentV3:
         self._stats["start_time"] = datetime.now(timezone.utc)
 
         logger.info("=" * 60)
-        logger.info(" VeriChainIDS Agent v3 - HYBRID STARTING")
+        logger.info(" TrustIDS Agent v3 - HYBRID STARTING")
         logger.info(" API Key: %s", self.api_key_prefix)
         logger.info(" Server URL: %s", self.server_url)
         logger.info(" Interval: %ss", self.interval)
@@ -1108,11 +1108,11 @@ class VeriChainIDSAgentV3:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="VeriChainIDS Agent v3 - hybrid rich telemetry + local detection + autoblock",
+        description="TrustIDS Agent v3 - hybrid rich telemetry + local detection + autoblock",
     )
-    parser.add_argument("-k", "--api-key", required=True, help="API Key from VeriChainIDS dashboard")
+    parser.add_argument("-k", "--api-key", required=True, help="API Key from TrustIDS dashboard")
     parser.add_argument("-u", "--server-url", default="http://localhost:5000")
-    parser.add_argument("--server-id", default=os.getenv("VERICHAINIDS_SERVER_ID", ""))
+    parser.add_argument("--server-id", default=os.getenv("TRUSTIDS_SERVER_ID", ""))
     parser.add_argument("-i", "--interval", type=int, default=DEFAULT_INTERVAL)
     parser.add_argument("-b", "--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--demo", action="store_true")
@@ -1123,7 +1123,7 @@ def main() -> None:
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
 
-    agent = VeriChainIDSAgentV3(
+    agent = TrustIDSAgentV3(
         api_key=args.api_key,
         server_url=args.server_url,
         server_id=args.server_id,
